@@ -566,8 +566,16 @@ mundo MiJuego {
         <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
       </div>
       <!-- ÁRBOL -->
-      <div class="tab-pane" id="pane-arbol">
-        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
+      <div class="tab-pane" id="pane-arbol" style="padding:0;display:flex;flex-direction:column;height:100%;">
+        <span class="empty-msg" id="arbol-empty-msg" style="display:block;">▶ Presiona COMPILAR para analizar tu código</span>
+        <div id="arbol-canvas-wrap" style="display:none;flex:1;overflow:auto;background:#060d1a;position:relative;min-height:400px;">
+          <canvas id="arbol-canvas"></canvas>
+        </div>
+        <div id="arbol-dl-bar" style="display:none;padding:8px 14px;background:#0a1628;border-top:1px solid #1a3a6a44;">
+          <button onclick="descargarArbol()" style="background:linear-gradient(135deg,#c8a200,#a07800);color:#000;border:none;border-radius:3px;padding:8px 20px;font-family:'Share Tech Mono',monospace;font-size:0.75rem;cursor:pointer;letter-spacing:1px;">
+            ⬇ Descargar imagen PNG
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -812,11 +820,20 @@ function resetResultados() {
 // ══════════════════════════════════════════════════════
 //  PESTAÑAS
 // ══════════════════════════════════════════════════════
+let _lastArbol = null;  // Guarda el último árbol para redibujar
+
 function showTab(name, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   if (el) el.classList.add('active');
   document.getElementById('pane-' + name).classList.add('active');
+  // Redibujar árbol cuando se activa esa pestaña
+  if (name === 'arbol' && _lastArbol) {
+    requestAnimationFrame(() => {
+      const root = buildTreeNode(_lastArbol);
+      if (root) drawTree(root);
+    });
+  }
 }
 
 // ══════════════════════════════════════════════════════
@@ -834,56 +851,57 @@ function setStatus(state, msg) {
 }
 
 // ══════════════════════════════════════════════════════
-//  ÁRBOL AST (renderizado visual)
+//  ÁRBOL AST — CANVAS (nodos ovalados tradicional)
 // ══════════════════════════════════════════════════════
-function renderArbol(nodo, prefijo = '', esUltimo = true) {
-  if (!nodo) return '';
-  const conector = esUltimo ? '└── ' : '├── ';
-  const extension = esUltimo ? '    ' : '│   ';
-  let lines = prefijo + conector + nodeName(nodo) + '\n';
-  const hijos = nodeChildren(nodo);
-  hijos.forEach((h, i) => {
-    const ultimo = i === hijos.length - 1;
-    if (h && typeof h === 'object' && h._label) {
-      lines += prefijo + extension + (ultimo ? '└── ' : '├── ') +
-        `<span class="ast-branch">[${h._label}]</span>\n`;
-      if (Array.isArray(h._nodes)) {
-        h._nodes.forEach((n, j) => {
-          lines += renderArbol(n, prefijo + extension + (ultimo ? '    ' : '│   '), j === h._nodes.length - 1);
-        });
-      } else if (h._nodes) {
-        lines += renderArbol(h._nodes, prefijo + extension + (ultimo ? '    ' : '│   '), true);
-      }
+
+// Convierte el nodo JSON en un árbol canvas-friendly
+function buildTreeNode(n) {
+  if (!n) return null;
+  const node = { label: nodeLabel(n), terminal: isTerminal(n), children: [] };
+  const kids = getKids(n);
+  kids.forEach(k => {
+    if (k && k._group) {
+      // nodo intermediario de grupo (si-verdad, cuerpo, etc.)
+      const grp = { label: k._label, terminal: false, children: [] };
+      const items = Array.isArray(k._nodes) ? k._nodes : (k._nodes ? [k._nodes] : []);
+      items.forEach(item => { const c = buildTreeNode(item); if(c) grp.children.push(c); });
+      node.children.push(grp);
     } else {
-      lines += renderArbol(h, prefijo + extension, ultimo);
+      const c = buildTreeNode(k);
+      if (c) node.children.push(c);
     }
   });
-  return lines;
+  return node;
 }
 
-function nodeName(n) {
+function nodeLabel(n) {
   if (!n) return '?';
   switch(n.tipo) {
-    case 'Programa':     return `<span class="ast-mundo">🌍 MUNDO '${n.nombre}'</span>`;
-    case 'DeclVar':      return `<span class="ast-decl">📦 DECL_VAR [${n.dato}] ${n.nombre}</span>`;
-    case 'Escena':       return `<span class="ast-fn">🎬 ESCENA '${n.nombre}' → ${n.retorno}</span>`;
-    case 'Asignacion':   return `<span class="ast-decl">✏️  ASIGN ${n.nombre}</span>`;
-    case 'Si':           return `<span class="ast-ctrl">🔀 SI</span>`;
-    case 'Mientras':     return `<span class="ast-ctrl">🔁 MIENTRAS</span>`;
-    case 'Para':         return `<span class="ast-ctrl">🔂 PARA</span>`;
-    case 'Mostrar':      return `<span class="ast-io">🖥️  MOSTRAR</span>`;
-    case 'Leer':         return `<span class="ast-io">⌨️  LEER → ${n.variable}</span>`;
-    case 'Retornar':     return `<span class="ast-ctrl">↩️  RETORNAR</span>`;
-    case 'LlamadaFunc':  return `<span class="ast-fn">📞 LLAMADA ${n.nombre}()</span>`;
-    case 'BinOp':        return `<span class="ast-op">⚡ BINOP '${n.op}'</span>`;
-    case 'UnOp':         return `<span class="ast-op">➖ UNOP '${n.op}'</span>`;
-    case 'Literal':      return `<span class="ast-literal">💎 LITERAL [${n.dato}] ${JSON.stringify(n.valor)}</span>`;
-    case 'Identificador':return `<span class="ast-id">🏷️  ID '${n.nombre}'</span>`;
-    default:             return `<span>${n.tipo}</span>`;
+    case 'Programa':      return '<programa>\n' + n.nombre;
+    case 'DeclVar':       return '<decl_var>\n' + n.dato + ' ' + n.nombre;
+    case 'Escena':        return '<escena>\n' + n.nombre;
+    case 'Asignacion':    return '<asignacion>\n' + n.nombre + ' =';
+    case 'Si':            return '<si>';
+    case 'Mientras':      return '<mientras>';
+    case 'Para':          return '<para>';
+    case 'Mostrar':       return '<mostrar>';
+    case 'Leer':          return '<leer>\n' + n.variable;
+    case 'Retornar':      return '<retornar>';
+    case 'LlamadaFunc':   return '<llamada>\n' + n.nombre + '()';
+    case 'BinOp':         return n.op;
+    case 'UnOp':          return n.op;
+    case 'Literal':       return '<' + n.dato + '>\n' + n.valor;
+    case 'Identificador': return '<var>\n' + n.nombre;
+    default:              return n.tipo;
   }
 }
 
-function nodeChildren(n) {
+function isTerminal(n) {
+  if (!n) return false;
+  return ['BinOp','UnOp','Literal','Identificador'].includes(n.tipo);
+}
+
+function getKids(n) {
   if (!n) return [];
   switch(n.tipo) {
     case 'Programa':    return n.cuerpo || [];
@@ -891,16 +909,20 @@ function nodeChildren(n) {
     case 'Escena':      return n.cuerpo || [];
     case 'Asignacion':  return n.valor ? [n.valor] : [];
     case 'Si':          return [
-      {_label:'condición', _nodes: n.condicion},
-      {_label:'si-verdad', _nodes: n.bloqueSi   || []},
-      ...(n.bloqueSino && n.bloqueSino.length ? [{_label:'sino', _nodes: n.bloqueSino}] : [])
+      {_group:true, _label:'condicion',  _nodes: n.condicion},
+      {_group:true, _label:'bloque-si',  _nodes: n.bloqueSi   || []},
+      ...(n.bloqueSino && n.bloqueSino.length
+          ? [{_group:true, _label:'sino', _nodes: n.bloqueSino}] : [])
     ];
-    case 'Mientras':    return [{_label:'condición',_nodes:n.condicion},{_label:'cuerpo',_nodes:n.cuerpo||[]}];
+    case 'Mientras':    return [
+      {_group:true,_label:'condicion',_nodes:n.condicion},
+      {_group:true,_label:'cuerpo',   _nodes:n.cuerpo||[]}
+    ];
     case 'Para':        return [
-      {_label:'inicio',    _nodes:n.inicio},
-      {_label:'condición', _nodes:n.condicion},
-      {_label:'incremento',_nodes:n.incremento},
-      {_label:'cuerpo',    _nodes:n.cuerpo||[]}
+      {_group:true,_label:'inicio',    _nodes:n.inicio},
+      {_group:true,_label:'condicion', _nodes:n.condicion},
+      {_group:true,_label:'incremento',_nodes:n.incremento},
+      {_group:true,_label:'cuerpo',    _nodes:n.cuerpo||[]}
     ];
     case 'Mostrar':     return n.expresion ? [n.expresion] : [];
     case 'Retornar':    return n.valor ? [n.valor] : [];
@@ -909,6 +931,130 @@ function nodeChildren(n) {
     case 'UnOp':        return n.operando ? [n.operando] : [];
     default:            return [];
   }
+}
+
+// ──────────────────────────────────────────
+// Layout Reingold-Tilford simplificado
+// ──────────────────────────────────────────
+const NODE_W = 110, NODE_H = 46, H_GAP = 24, V_GAP = 80;
+
+function calcLayout(node, depth=0, counter={v:0}) {
+  if (!node.children || node.children.length === 0) {
+    node.x = counter.v++ * (NODE_W + H_GAP);
+    node.y = depth * (NODE_H + V_GAP);
+    return;
+  }
+  node.children.forEach(c => calcLayout(c, depth+1, counter));
+  const xs = node.children.map(c => c.x);
+  node.x = (Math.min(...xs) + Math.max(...xs)) / 2;
+  node.y = depth * (NODE_H + V_GAP);
+}
+
+// ──────────────────────────────────────────
+// Dibujar árbol en canvas
+// ──────────────────────────────────────────
+function drawTree(root) {
+  calcLayout(root);
+
+  // Calcular bounding box
+  let minX = Infinity, maxX = -Infinity, maxY = -Infinity;
+  function bbox(n) {
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.y > maxY) maxY = n.y;
+    (n.children||[]).forEach(bbox);
+  }
+  bbox(root);
+
+  const PAD = 60;
+  const W = (maxX - minX) + NODE_W + PAD*2;
+  const H = maxY + NODE_H + PAD*2;
+  const offX = PAD - minX;
+  const offY = PAD;
+
+  const canvas = document.getElementById('arbol-canvas');
+  canvas.width  = Math.max(W, 400);
+  canvas.height = Math.max(H, 300);
+  const ctx = canvas.getContext('2d');
+
+  // Fondo
+  ctx.fillStyle = '#060d1a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Título
+  ctx.font = 'bold 15px "Rajdhani", sans-serif';
+  ctx.fillStyle = '#cce0f5';
+  ctx.textAlign = 'center';
+  ctx.fillText('Árbol de Derivación — Pingüino', canvas.width/2, 22);
+
+  function drawNode(n) {
+    const cx = n.x + offX + NODE_W/2;
+    const cy = n.y + offY + NODE_H/2;
+
+    // Líneas a hijos
+    (n.children||[]).forEach(child => {
+      const childCx = child.x + offX + NODE_W/2;
+      const childCy = child.y + offY + NODE_H/2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + NODE_H/2);
+      ctx.lineTo(childCx, childCy - NODE_H/2);
+      ctx.strokeStyle = '#2a4a6a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      drawNode(child);
+    });
+
+    // Oval
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, NODE_W/2, NODE_H/2, 0, 0, Math.PI*2);
+
+    if (n.terminal) {
+      // Terminal — verde oscuro con borde verde
+      ctx.fillStyle   = '#0a2a10';
+      ctx.fill();
+      ctx.strokeStyle = '#00e676';
+      ctx.lineWidth   = 2;
+      ctx.stroke();
+    } else {
+      // No-terminal — fondo oscuro con borde amarillo/dorado
+      ctx.fillStyle   = '#1a1200';
+      ctx.fill();
+      ctx.strokeStyle = '#c8a200';
+      ctx.lineWidth   = 2;
+      ctx.stroke();
+    }
+
+    // Texto
+    const lines = n.label.split('\n');
+    const textColor = n.terminal ? '#00e676' : '#f0c800';
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'center';
+
+    if (lines.length === 1) {
+      ctx.font = 'bold 11px "Share Tech Mono", monospace';
+      ctx.fillText(truncate(lines[0], 14), cx, cy + 4);
+    } else {
+      ctx.font = '10px "Share Tech Mono", monospace';
+      ctx.fillText(truncate(lines[0], 14), cx, cy - 4);
+      ctx.font = 'bold 11px "Share Tech Mono", monospace';
+      ctx.fillStyle = n.terminal ? '#66ffaa' : '#ffe066';
+      ctx.fillText(truncate(lines[1], 12), cx, cy + 9);
+    }
+  }
+
+  drawNode(root);
+}
+
+function truncate(str, max) {
+  return str.length > max ? str.substring(0,max-1)+'…' : str;
+}
+
+function descargarArbol() {
+  const canvas = document.getElementById('arbol-canvas');
+  const link = document.createElement('a');
+  link.download = 'arbol_derivacion_pinguino.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
 }
 
 // ══════════════════════════════════════════════════════
@@ -1041,14 +1187,26 @@ function mostrarResultados(data) {
     document.getElementById('pane-errores').innerHTML = html;
   }
 
-  // ── ÁRBOL ────────────────────────────────────────────
+  // ── ÁRBOL (Canvas) ───────────────────────────────────
+  const emptyMsg   = document.getElementById('arbol-empty-msg');
+  const canvasWrap = document.getElementById('arbol-canvas-wrap');
+  const dlBar      = document.getElementById('arbol-dl-bar');
+
   if (!arbol) {
-    document.getElementById('pane-arbol').innerHTML =
-      '<span class="empty-msg" style="color:var(--red)">No se pudo construir el árbol de derivación debido a errores sintácticos.</span>';
+    if (emptyMsg)   { emptyMsg.style.display='block'; emptyMsg.style.color='var(--red)';
+                      emptyMsg.textContent='No se pudo construir el árbol — corrige los errores primero.'; }
+    if (canvasWrap) canvasWrap.style.display='none';
+    if (dlBar)      dlBar.style.display='none';
   } else {
-    const treeHtml = renderArbol(arbol);
-    document.getElementById('pane-arbol').innerHTML =
-      `<div class="ast-tree">${treeHtml}</div>`;
+    if (emptyMsg)   emptyMsg.style.display='none';
+    if (canvasWrap) canvasWrap.style.display='flex';
+    if (dlBar)      dlBar.style.display='block';
+    // Dibujar en el siguiente frame para que el canvas sea visible
+    _lastArbol = arbol;
+    requestAnimationFrame(() => {
+      const root = buildTreeNode(arbol);
+      if (root) drawTree(root);
+    });
   }
 
   // Activar pestaña correcta
