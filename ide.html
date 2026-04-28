@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pingüino IDE — Compilador de Videojuegos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --bg:         #060d1a;
+      --bg2:        #0a1628;
+      --bg3:        #0e1e35;
+      --border:     #1a3a6a44;
+      --border2:    #1e4a88;
+      --accent:     #00c8ff;
+      --accent2:    #0088cc;
+      --accent-dim: #00c8ff22;
+      --green:      #00e676;
+      --green-dim:  #00e67622;
+      --red:        #ff4444;
+      --red-dim:    #ff444422;
+      --yellow:     #ffcc00;
+      --text:       #cce0f5;
+      --text-dim:   #5a7a9a;
+      --kw-color:   #00c8ff;
+      --type-color: #b8ff82;
+      --str-color:  #ffcc66;
+      --num-color:  #ff9966;
+      --cmt-color:  #4a7a5a;
+      --glow:       0 0 20px #00c8ff44, 0 0 40px #00c8ff22;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ══════════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════════ */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      background: linear-gradient(90deg, #030810 0%, #0a1628 50%, #030810 100%);
+      border-bottom: 1px solid var(--border2);
+      box-shadow: 0 2px 20px #00c8ff18;
+      flex-shrink: 0;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-logo .penguin { font-size: 2rem; }
+
+    .header-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-shadow: var(--glow);
+    }
+
+    .header-title span { color: #fff; }
+
+    .header-sub {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+
+    /* ══════════════════════════════════════════
+       BOTONES
+    ══════════════════════════════════════════ */
+    .btn {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      font-weight: 700;
+      transition: all 0.25s;
+      text-transform: uppercase;
+    }
+
+    .btn-compile {
+      background: linear-gradient(135deg, #006699, #004477);
+      color: var(--accent);
+      border: 1px solid var(--accent2);
+      box-shadow: 0 0 15px #00c8ff33;
+    }
+    .btn-compile:hover {
+      box-shadow: 0 0 30px #00c8ff66;
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #0088cc, #005588);
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border2);
+    }
+    .btn-clear:hover { color: var(--red); border-color: var(--red); }
+
+    /* ══════════════════════════════════════════
+       BARRA DE EJEMPLOS
+    ══════════════════════════════════════════ */
+    .examples-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .ex-label {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .ex-sep { color: var(--border2); margin: 0 6px; }
+
+    .btn-ex {
+      padding: 4px 12px;
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: 2px;
+      color: var(--accent);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-ex:hover { background: var(--accent-dim); border-color: var(--accent); }
+
+    .btn-ex-err {
+      border-color: #ff444455;
+      color: var(--red);
+    }
+    .btn-ex-err:hover { background: var(--red-dim); border-color: var(--red); }
+
+    /* ══════════════════════════════════════════
+       WORKSPACE — 3 COLUMNAS
+    ══════════════════════════════════════════ */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+      gap: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ══════════════════════════════════════════
+       PANEL EDITOR (izquierda)
+    ══════════════════════════════════════════ */
+    .editor-panel {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border2);
+      background: var(--bg);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .panel-badge {
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent2);
+      border-radius: 2px;
+      color: var(--accent);
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Editor con resaltado de sintaxis */
+    .editor-wrap {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .line-numbers {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 10px 14px 14px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      user-select: none;
+      overflow: hidden;
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .line-numbers span { display: block; }
+
+    .editor-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #highlighted-layer {
+      position: absolute;
+      inset: 0;
+      padding: 14px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      pointer-events: none;
+      overflow: auto;
+      color: transparent;
+    }
+
+    #highlighted-layer code {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    #editor {
+      position: absolute;
+      inset: 0;
+      padding: 14px 14px;
+      background: transparent;
+      border: none;
+      resize: none;
+      outline: none;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--text);
+      caret-color: var(--accent);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow: auto;
+      tab-size: 4;
+    }
+
+    /* Colores de sintaxis */
+    .hl-kw   { color: var(--kw-color); font-weight: bold; }
+    .hl-type { color: var(--type-color); }
+    .hl-str  { color: var(--str-color); }
+    .hl-num  { color: var(--num-color); }
+    .hl-cmt  { color: var(--cmt-color); font-style: italic; }
+
+    /* ══════════════════════════════════════════
+       PANEL RESULTADOS (derecha)
+    ══════════════════════════════════════════ */
+    .results-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* Pestañas */
+    .tabs-row {
+      display: flex;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab {
+      padding: 10px 18px;
+      cursor: pointer;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      border-bottom: 2px solid transparent;
+      transition: all 0.25s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .tab-count {
+      background: var(--bg3);
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 0.65rem;
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .tab.active .tab-count { background: var(--accent-dim); color: var(--accent); }
+
+    /* Cuerpo de resultados */
+    .results-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .results-body::-webkit-scrollbar { width: 5px; }
+    .results-body::-webkit-scrollbar-track { background: var(--bg2); }
+    .results-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .empty-msg {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 40px 20px;
+      display: block;
+    }
+
+    /* Tablas de resultados */
+    .res-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .res-table th {
+      background: var(--bg3);
+      color: var(--text-dim);
+      padding: 8px 10px;
+      text-align: left;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .res-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #ffffff06;
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--text);
+    }
+
+    .res-table tr:hover td { background: var(--accent-dim); }
+
+    .td-tipo { color: var(--accent); }
+    .td-val  { color: var(--str-color); }
+    .td-num  { color: var(--text-dim); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-size: 0.65rem;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+    }
+    .badge-lex  { background:#2a0a0a; color:var(--red);    border:1px solid #ff444433; }
+    .badge-sint { background:#1a0a2a; color:#cc66ff;        border:1px solid #cc66ff33; }
+    .badge-ok   { background:var(--green-dim); color:var(--green); border:1px solid #00e67633; }
+
+    /* Árbol AST */
+    .ast-tree {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      white-space: pre;
+      color: var(--text);
+    }
+
+    .ast-mundo    { color: var(--accent); font-weight: bold; }
+    .ast-decl     { color: var(--type-color); }
+    .ast-ctrl     { color: #ff9966; }
+    .ast-literal  { color: var(--str-color); }
+    .ast-id       { color: var(--text); }
+    .ast-op       { color: #cc88ff; }
+    .ast-fn       { color: #66ffcc; }
+    .ast-io       { color: var(--yellow); }
+    .ast-branch   { color: var(--text-dim); }
+
+    /* ══════════════════════════════════════════
+       STATUS BAR
+    ══════════════════════════════════════════ */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 18px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+
+    .status-ok  { color: var(--green); }
+    .status-err { color: var(--red); }
+
+    #status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      display: inline-block;
+    }
+    .dot-ok  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot-err { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+
+    /* ══════════════════════════════════════════
+       ANIMACIÓN DE COMPILACIÓN
+    ══════════════════════════════════════════ */
+    @keyframes pulse {
+      0%,100% { opacity:1; }
+      50%      { opacity:0.4; }
+    }
+    .compiling { animation: pulse 0.8s infinite; }
+
+    /* ══════════════════════════════════════════
+       SCROLLBAR GLOBAL
+    ══════════════════════════════════════════ */
+    ::-webkit-scrollbar       { width:6px; height:6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius:3px; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="header-logo">
+    <span class="penguin">🐧</span>
+    <div>
+      <div class="header-title">PINGÜINO <span>IDE</span></div>
+      <div class="header-sub">Lenguaje para Videojuegos · Compiladores 2026 · UMG Jutiapa</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-clear" onclick="limpiarEditor()">🗑 Limpiar</button>
+    <button class="btn btn-compile" id="btn-compile" onclick="compilar()">▶ COMPILAR</button>
+  </div>
+</header>
+
+<!-- ══════════════ BARRA EJEMPLOS ══════════════ -->
+<div class="examples-bar">
+  <span class="ex-label">Válidos:</span>
+  <button class="btn-ex" onclick="cargarEjemplo('v1')">PINGU-1</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v2')">PINGU-2</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v3')">PINGU-3</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v4')">PINGU-4</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v5')">PINGU-5</button>
+  <span class="ex-sep">|</span>
+  <span class="ex-label">Errores:</span>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e1')">ERROR-1</button>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e2')">ERROR-2</button>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e3')">ERROR-3</button>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e4')">ERROR-4</button>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e5')">ERROR-5</button>
+</div>
+
+<!-- ══════════════ WORKSPACE ══════════════ -->
+<div class="workspace">
+
+  <!-- PANEL EDITOR -->
+  <div class="editor-panel">
+    <div class="panel-header">
+      <span class="panel-title">📝 Editor de Código Pingüino</span>
+      <span class="panel-badge" id="badge-lines">1 línea</span>
+    </div>
+    <div class="editor-wrap">
+      <div class="line-numbers" id="line-nums"><span>1</span></div>
+      <div class="editor-container">
+        <pre id="highlighted-layer" aria-hidden="true"><code></code></pre>
+        <textarea id="editor" spellcheck="false"
+          placeholder="// Escribe tu código Pingüino aquí...
+// Ejemplo rápido:
+mundo MiJuego {
+    entero vidas = 3;
+    mostrar(&quot;¡Bienvenido!&quot;);
+}"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL RESULTADOS -->
+  <div class="results-panel">
+    <div class="tabs-row">
+      <div class="tab active" data-tab="tokens" onclick="showTab('tokens', this)">
+        🎯 Tokens <span class="tab-count" id="cnt-tokens">0</span>
+      </div>
+      <div class="tab" data-tab="simbolos" onclick="showTab('simbolos', this)">
+        📋 Símbolos <span class="tab-count" id="cnt-simbolos">0</span>
+      </div>
+      <div class="tab" data-tab="errores" onclick="showTab('errores', this)">
+        ⚠️ Errores <span class="tab-count" id="cnt-errores">0</span>
+      </div>
+      <div class="tab" data-tab="arbol" onclick="showTab('arbol', this)">
+        🌳 Árbol
+      </div>
+    </div>
+
+    <div class="results-body">
+      <!-- TOKENS -->
+      <div class="tab-pane active" id="pane-tokens">
+        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
+      </div>
+      <!-- SÍMBOLOS -->
+      <div class="tab-pane" id="pane-simbolos">
+        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
+      </div>
+      <!-- ERRORES -->
+      <div class="tab-pane" id="pane-errores">
+        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
+      </div>
+      <!-- ÁRBOL -->
+      <div class="tab-pane" id="pane-arbol">
+        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════ STATUS BAR ══════════════ -->
+<div class="status-bar">
+  <span id="status-indicator"><span class="dot" id="dot"></span><span id="status-text">Listo</span></span>
+  <span>Tokens: <strong id="sb-tokens">—</strong></span>
+  <span>Símbolos: <strong id="sb-simbolos">—</strong></span>
+  <span>Errores: <strong id="sb-errores">—</strong></span>
+  <span style="color:#3a5a7a">Pingüino v1.0 · Python · UTF-8 · UMG Jutiapa 2026</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  PALABRAS RESERVADAS (para resaltado)
+// ══════════════════════════════════════════════════════
+const KEYWORDS = ['si','sino','mientras','para','romper','continuar',
+  'retornar','mundo','escena','mostrar','leer','nulo','verdad','falso',
+  'jugador','objeto','evento'];
+const TYPES = ['entero','decimal','texto','bandera','vacio'];
+
+// ══════════════════════════════════════════════════════
+//  EJEMPLOS PRECARGADOS
+// ══════════════════════════════════════════════════════
+const EJEMPLOS = {
+  v1: `// PINGU-1: Sistema de Vidas
+mundo SistemaVidas {
+    entero vidas = 3;
+    entero puntos = 0;
+    bandera jugando = verdad;
+    texto nombreJugador = "Pingüino";
+
+    mostrar("=== PINGÜINO RPG ===");
+    mostrar(nombreJugador);
+    mostrar(vidas);
+}`,
+
+  v2: `// PINGU-2: Condicional Si/Sino
+mundo VerificadorNivel {
+    entero nivel = 5;
+    entero experiencia = 1200;
+
+    si (experiencia >= 1000) {
+        mostrar("Nivel avanzado desbloqueado");
+        nivel = nivel + 1;
+    } sino {
+        mostrar("Necesitas mas experiencia");
+    }
+
+    mostrar(nivel);
+}`,
+
+  v3: `// PINGU-3: Bucle Mientras (Game Loop)
+mundo BucleDeJuego {
+    entero ronda = 1;
+    entero maxRondas = 5;
+
+    mostrar("Iniciando juego...");
+
+    mientras (ronda <= maxRondas) {
+        mostrar(ronda);
+        ronda = ronda + 1;
+    }
+
+    mostrar("Juego finalizado");
+}`,
+
+  v4: `// PINGU-4: Escena con Retorno
+mundo CalculadoraDanio {
+    escena calcDamage(entero base) -> entero {
+        entero resultado = base * 2;
+        retornar resultado;
+    }
+
+    entero danio = 0;
+    bandera critico = falso;
+    mostrar("Sistema de danio listo");
+}`,
+
+  v5: `// PINGU-5: Programa Completo
+mundo AventuraPinguino {
+    entero vidas = 3;
+    entero puntos = 0;
+    entero nivel = 1;
+    texto nombreJugador = "Heroe";
+    bandera juegoActivo = verdad;
+
+    escena mostrarEstado(entero v, entero p) -> vacio {
+        mostrar(v);
+        mostrar(p);
+    }
+
+    mostrar("Bienvenido a Aventura Pinguino");
+
+    mientras (nivel <= 3) {
+        si (nivel == 1) {
+            puntos = puntos + 100;
+            mostrar("Nivel facil completado");
+        } sino {
+            puntos = puntos + 250;
+            mostrar("Nivel completado");
+        }
+        nivel = nivel + 1;
+    }
+
+    mostrarEstado(vidas, puntos);
+    mostrar("Fin del juego");
+}`,
+
+  e1: `// ERROR-1: Caracter @ no permitido (Lexico)
+mundo JuegoRoto {
+    entero @puntos = 100;
+    mostrar(@puntos);
+}`,
+
+  e2: `// ERROR-2: Falta punto y coma (Sintactico)
+mundo ErrorComa {
+    entero vidas = 3
+    entero puntos = 0;
+    mostrar(vidas);
+}`,
+
+  e3: `// ERROR-3: Parentesis sin cerrar (Sintactico)
+mundo ErrorParentesis {
+    entero nivel = 2;
+    si (nivel > 1 {
+        mostrar("Nivel alto");
+    }
+}`,
+
+  e4: `// ERROR-4: Caracteres ilegales $ # (Lexico)
+mundo ErrorCaracteres {
+    entero vida$ = 5;
+    decimal #velocidad = 2.5;
+    mostrar(vida$);
+}`,
+
+  e5: `// ERROR-5: Llave sin cerrar (Sintactico)
+mundo ErrorLlave {
+    entero puntos = 50;
+    si (puntos > 10) {
+        mostrar("Puntaje alto");
+    
+}`,
+};
+
+// ══════════════════════════════════════════════════════
+//  RESALTADO DE SINTAXIS
+// ══════════════════════════════════════════════════════
+function highlight(text) {
+  let h = text
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+
+  // Comentarios bloque
+  h = h.replace(/(\/\*[\s\S]*?(?:\*\/|$))/g, '<span class="hl-cmt">$1</span>');
+  // Comentarios línea
+  h = h.replace(/(\/\/[^\n]*)/g, '<span class="hl-cmt">$1</span>');
+  // Cadenas
+  h = h.replace(/("(?:[^"\\]|\\.)*"?)/g, '<span class="hl-str">$1</span>');
+  // Números
+  h = h.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="hl-num">$1</span>');
+  // Tipos
+  const typesRe = new RegExp(`\\b(${TYPES.join('|')})\\b`, 'g');
+  h = h.replace(typesRe, '<span class="hl-type">$1</span>');
+  // Keywords
+  const kwRe = new RegExp(`\\b(${KEYWORDS.join('|')})\\b`, 'g');
+  h = h.replace(kwRe, '<span class="hl-kw">$1</span>');
+
+  return h;
+}
+
+function updateEditor() {
+  const editor = document.getElementById('editor');
+  const code   = document.querySelector('#highlighted-layer code');
+  const nums   = document.getElementById('line-nums');
+  const text   = editor.value;
+
+  if (code) code.innerHTML = highlight(text) + (text.endsWith('\n') ? ' ' : '');
+
+  const lines = text.split('\n').length;
+  if (nums) nums.innerHTML = Array.from({length: lines}, (_,i) => `<span>${i+1}</span>`).join('');
+
+  const badge = document.getElementById('badge-lines');
+  if (badge) badge.textContent = `${lines} línea${lines !== 1 ? 's' : ''}`;
+}
+
+function syncScroll() {
+  const editor = document.getElementById('editor');
+  const layer  = document.getElementById('highlighted-layer');
+  const nums   = document.getElementById('line-nums');
+  if (layer) { layer.scrollTop = editor.scrollTop; layer.scrollLeft = editor.scrollLeft; }
+  if (nums)  nums.scrollTop = editor.scrollTop;
+}
+
+document.getElementById('editor').addEventListener('input', updateEditor);
+document.getElementById('editor').addEventListener('scroll', syncScroll);
+document.getElementById('editor').addEventListener('keydown', function(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = this.selectionStart, end = this.selectionEnd;
+    this.value = this.value.substring(0,s) + '    ' + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = s + 4;
+    updateEditor();
+  }
+});
+
+// ══════════════════════════════════════════════════════
+//  CARGAR EJEMPLOS
+// ══════════════════════════════════════════════════════
+function cargarEjemplo(id) {
+  const editor = document.getElementById('editor');
+  editor.value = EJEMPLOS[id] || '';
+  updateEditor();
+  resetResultados();
+}
+
+function limpiarEditor() {
+  document.getElementById('editor').value = '';
+  updateEditor();
+  resetResultados();
+}
+
+function resetResultados() {
+  ['tokens','simbolos','errores','arbol'].forEach(tab => {
+    document.getElementById('pane-' + tab).innerHTML =
+      '<span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>';
+  });
+  ['cnt-tokens','cnt-simbolos','cnt-errores'].forEach(id => {
+    document.getElementById(id).textContent = '0';
+  });
+  ['sb-tokens','sb-simbolos','sb-errores'].forEach(id => {
+    document.getElementById(id).textContent = '—';
+  });
+  setStatus('idle', 'Listo');
+}
+
+// ══════════════════════════════════════════════════════
+//  PESTAÑAS
+// ══════════════════════════════════════════════════════
+function showTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('pane-' + name).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+//  STATUS BAR
+// ══════════════════════════════════════════════════════
+function setStatus(state, msg) {
+  const dot  = document.getElementById('dot');
+  const text = document.getElementById('status-text');
+  dot.className = 'dot';
+  if (state === 'ok')      dot.classList.add('dot-ok');
+  if (state === 'error')   dot.classList.add('dot-err');
+  if (state === 'loading') dot.style.animation = 'pulse 0.6s infinite';
+  else                     dot.style.animation = '';
+  text.textContent = msg;
+}
+
+// ══════════════════════════════════════════════════════
+//  ÁRBOL AST (renderizado visual)
+// ══════════════════════════════════════════════════════
+function renderArbol(nodo, prefijo = '', esUltimo = true) {
+  if (!nodo) return '';
+  const conector = esUltimo ? '└── ' : '├── ';
+  const extension = esUltimo ? '    ' : '│   ';
+  let lines = prefijo + conector + nodeName(nodo) + '\n';
+  const hijos = nodeChildren(nodo);
+  hijos.forEach((h, i) => {
+    const ultimo = i === hijos.length - 1;
+    if (h && typeof h === 'object' && h._label) {
+      lines += prefijo + extension + (ultimo ? '└── ' : '├── ') +
+        `<span class="ast-branch">[${h._label}]</span>\n`;
+      if (Array.isArray(h._nodes)) {
+        h._nodes.forEach((n, j) => {
+          lines += renderArbol(n, prefijo + extension + (ultimo ? '    ' : '│   '), j === h._nodes.length - 1);
+        });
+      } else if (h._nodes) {
+        lines += renderArbol(h._nodes, prefijo + extension + (ultimo ? '    ' : '│   '), true);
+      }
+    } else {
+      lines += renderArbol(h, prefijo + extension, ultimo);
+    }
+  });
+  return lines;
+}
+
+function nodeName(n) {
+  if (!n) return '?';
+  switch(n.tipo) {
+    case 'Programa':     return `<span class="ast-mundo">🌍 MUNDO '${n.nombre}'</span>`;
+    case 'DeclVar':      return `<span class="ast-decl">📦 DECL_VAR [${n.dato}] ${n.nombre}</span>`;
+    case 'Escena':       return `<span class="ast-fn">🎬 ESCENA '${n.nombre}' → ${n.retorno}</span>`;
+    case 'Asignacion':   return `<span class="ast-decl">✏️  ASIGN ${n.nombre}</span>`;
+    case 'Si':           return `<span class="ast-ctrl">🔀 SI</span>`;
+    case 'Mientras':     return `<span class="ast-ctrl">🔁 MIENTRAS</span>`;
+    case 'Para':         return `<span class="ast-ctrl">🔂 PARA</span>`;
+    case 'Mostrar':      return `<span class="ast-io">🖥️  MOSTRAR</span>`;
+    case 'Leer':         return `<span class="ast-io">⌨️  LEER → ${n.variable}</span>`;
+    case 'Retornar':     return `<span class="ast-ctrl">↩️  RETORNAR</span>`;
+    case 'LlamadaFunc':  return `<span class="ast-fn">📞 LLAMADA ${n.nombre}()</span>`;
+    case 'BinOp':        return `<span class="ast-op">⚡ BINOP '${n.op}'</span>`;
+    case 'UnOp':         return `<span class="ast-op">➖ UNOP '${n.op}'</span>`;
+    case 'Literal':      return `<span class="ast-literal">💎 LITERAL [${n.dato}] ${JSON.stringify(n.valor)}</span>`;
+    case 'Identificador':return `<span class="ast-id">🏷️  ID '${n.nombre}'</span>`;
+    default:             return `<span>${n.tipo}</span>`;
+  }
+}
+
+function nodeChildren(n) {
+  if (!n) return [];
+  switch(n.tipo) {
+    case 'Programa':    return n.cuerpo || [];
+    case 'DeclVar':     return n.valor ? [n.valor] : [];
+    case 'Escena':      return n.cuerpo || [];
+    case 'Asignacion':  return n.valor ? [n.valor] : [];
+    case 'Si':          return [
+      {_label:'condición', _nodes: n.condicion},
+      {_label:'si-verdad', _nodes: n.bloqueSi   || []},
+      ...(n.bloqueSino && n.bloqueSino.length ? [{_label:'sino', _nodes: n.bloqueSino}] : [])
+    ];
+    case 'Mientras':    return [{_label:'condición',_nodes:n.condicion},{_label:'cuerpo',_nodes:n.cuerpo||[]}];
+    case 'Para':        return [
+      {_label:'inicio',    _nodes:n.inicio},
+      {_label:'condición', _nodes:n.condicion},
+      {_label:'incremento',_nodes:n.incremento},
+      {_label:'cuerpo',    _nodes:n.cuerpo||[]}
+    ];
+    case 'Mostrar':     return n.expresion ? [n.expresion] : [];
+    case 'Retornar':    return n.valor ? [n.valor] : [];
+    case 'LlamadaFunc': return n.args || [];
+    case 'BinOp':       return [n.izq, n.der].filter(Boolean);
+    case 'UnOp':        return n.operando ? [n.operando] : [];
+    default:            return [];
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  COMPILAR
+// ══════════════════════════════════════════════════════
+async function compilar() {
+  const codigo = document.getElementById('editor').value.trim();
+  if (!codigo) {
+    alert('⚠️ El editor está vacío. Escribe o carga un programa Pingüino.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-compile');
+  btn.textContent = '⏳ Compilando...';
+  btn.classList.add('compiling');
+  btn.disabled = true;
+  setStatus('loading', 'Compilando...');
+
+  try {
+    const resp = await fetch('/compilar', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({codigo})
+    });
+    const data = await resp.json();
+    mostrarResultados(data);
+  } catch(err) {
+    setStatus('error', 'Error de conexión con el servidor');
+    document.getElementById('pane-tokens').innerHTML =
+      '<span class="empty-msg" style="color:var(--red)">❌ Error: No se pudo conectar con el servidor Python.<br>Asegúrate que servidor.py está corriendo.</span>';
+  } finally {
+    btn.textContent = '▶ COMPILAR';
+    btn.classList.remove('compiling');
+    btn.disabled = false;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  MOSTRAR RESULTADOS
+// ══════════════════════════════════════════════════════
+function mostrarResultados(data) {
+  const { exito, tokens, simbolos, errores, arbol } = data;
+
+  // Status bar
+  if (exito) {
+    setStatus('ok', '✔ Análisis exitoso — Sin errores');
+  } else {
+    setStatus('error', `✘ Se encontraron ${errores.length} error(es)`);
+  }
+
+  // Contadores
+  document.getElementById('cnt-tokens').textContent  = tokens.length;
+  document.getElementById('cnt-simbolos').textContent = simbolos.length;
+  document.getElementById('cnt-errores').textContent  = errores.length;
+  document.getElementById('sb-tokens').textContent    = tokens.length;
+  document.getElementById('sb-simbolos').textContent  = simbolos.length;
+  document.getElementById('sb-errores').textContent   = errores.length;
+
+  // ── TOKENS ──────────────────────────────────────────
+  if (tokens.length === 0) {
+    document.getElementById('pane-tokens').innerHTML =
+      '<span class="empty-msg">No se encontraron tokens.</span>';
+  } else {
+    let html = `<table class="res-table">
+      <thead><tr>
+        <th>#</th><th>TIPO</th><th>VALOR</th><th>LÍNEA</th><th>COL</th>
+      </tr></thead><tbody>`;
+    tokens.forEach((t, i) => {
+      html += `<tr>
+        <td class="td-num">${i+1}</td>
+        <td class="td-tipo">${t.tipo}</td>
+        <td class="td-val">${escHtml(t.valor)}</td>
+        <td class="td-num">${t.linea}</td>
+        <td class="td-num">${t.columna}</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('pane-tokens').innerHTML = html;
+  }
+
+  // ── SÍMBOLOS ─────────────────────────────────────────
+  if (simbolos.length === 0) {
+    document.getElementById('pane-simbolos').innerHTML =
+      '<span class="empty-msg">No se encontraron símbolos definidos por el usuario.</span>';
+  } else {
+    let html = `<table class="res-table">
+      <thead><tr>
+        <th>IDENTIFICADOR</th><th>TIPO</th><th>TIPO DATO</th><th>VALOR</th><th>LÍNEA</th><th>COL</th>
+      </tr></thead><tbody>`;
+    simbolos.forEach(s => {
+      html += `<tr>
+        <td class="td-val">${escHtml(s.identificador)}</td>
+        <td>${s.tipo}</td>
+        <td class="td-tipo">${s.tipoDato}</td>
+        <td class="td-num">${escHtml(s.valor)}</td>
+        <td class="td-num">${s.linea}</td>
+        <td class="td-num">${s.columna}</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('pane-simbolos').innerHTML = html;
+  }
+
+  // ── ERRORES ──────────────────────────────────────────
+  if (errores.length === 0) {
+    document.getElementById('pane-errores').innerHTML =
+      `<div style="text-align:center;padding:30px">
+        <span class="badge badge-ok">✔ SIN ERRORES</span>
+        <p style="color:var(--green);margin-top:12px;font-size:0.85rem">
+          El programa es sintáctica y léxicamente correcto.
+        </p>
+      </div>`;
+  } else {
+    let html = `<table class="res-table">
+      <thead><tr>
+        <th>TIPO</th><th>LEXEMA</th><th>LÍNEA</th><th>COL</th><th>DESCRIPCIÓN</th><th>CAUSA</th>
+      </tr></thead><tbody>`;
+    errores.forEach(e => {
+      const cls = e.categoria === 'Léxico' ? 'badge-lex' : 'badge-sint';
+      html += `<tr>
+        <td><span class="badge ${cls}">${e.categoria}</span></td>
+        <td class="td-val">${escHtml(e.lexema||'-')}</td>
+        <td class="td-num">${e.linea}</td>
+        <td class="td-num">${e.columna}</td>
+        <td>${escHtml(e.descripcion)}</td>
+        <td style="color:var(--text-dim)">${escHtml(e.causa)}</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('pane-errores').innerHTML = html;
+  }
+
+  // ── ÁRBOL ────────────────────────────────────────────
+  if (!arbol) {
+    document.getElementById('pane-arbol').innerHTML =
+      '<span class="empty-msg" style="color:var(--red)">No se pudo construir el árbol de derivación debido a errores sintácticos.</span>';
+  } else {
+    const treeHtml = renderArbol(arbol);
+    document.getElementById('pane-arbol').innerHTML =
+      `<div class="ast-tree">${treeHtml}</div>`;
+  }
+
+  // Activar pestaña correcta
+  if (errores.length > 0) {
+    showTab('errores', document.querySelector('[data-tab="errores"]'));
+  } else {
+    showTab('tokens', document.querySelector('[data-tab="tokens"]'));
+  }
+}
+
+function escHtml(str) {
+  return String(str||'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+updateEditor();
+</script>
+</body>
+</html>
