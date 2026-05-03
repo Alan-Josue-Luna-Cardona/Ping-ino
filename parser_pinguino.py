@@ -1,29 +1,32 @@
 """
 ╔══════════════════════════════════════════════════════════════════════╗
-║         LENGUAJE PINGÜINO - ANALIZADOR SINTÁCTICO                    ║
-║         Compiladores 2026 - UMG Jutiapa                              ║
+║        BIOSHOCK LANG — ANALIZADOR SINTÁCTICO                         ║
+║                                                                      ║
+║   "The Great Chain of Industry will not be broken."                  ║
+║                      — Andrew Ryan                                   ║
 ╚══════════════════════════════════════════════════════════════════════╝
 
-Gramática BNF del lenguaje Pingüino:
+Gramática BNF del lenguaje BioShock Lang:
 
-<programa>       ::= 'mundo' IDENTIFICADOR '{' <lista_decl> '}'
+<programa>       ::= 'rapture' IDENTIFICADOR '{' <lista_decl> '}'
 <lista_decl>     ::= <declaracion>*
-<declaracion>    ::= <decl_var> | <decl_escena> | <instruccion>
+<declaracion>    ::= <decl_var> | <decl_plasmid> | <instruccion>
 <decl_var>       ::= <tipo> IDENTIFICADOR ('=' <expresion>)? ';'
-<tipo>           ::= 'entero' | 'decimal' | 'texto' | 'bandera' | 'vacio'
-<decl_escena>    ::= 'escena' IDENTIFICADOR '(' <params>? ')' '->' <tipo> '{' <lista_decl> '}'
+<tipo>           ::= 'integer' | 'decimal' | 'string' | 'flag' | 'void'
+<decl_plasmid>   ::= 'plasmid' IDENTIFICADOR '(' <params>? ')' '->' <tipo> '{' <lista_decl> '}'
 <params>         ::= <param> (',' <param>)*
 <param>          ::= <tipo> IDENTIFICADOR
-<instruccion>    ::= <asignacion> | <si> | <mientras> | <para>
-                   | <mostrar> | <leer> | <retornar> | <llamada_func> ';'
+<instruccion>    ::= <asignacion> | <splice> | <harvest> | <inject>
+                   | <broadcast> | <listen> | <return_stmt> | <llamada_func> ';'
+                   | 'escape' ';' | 'proceed' ';'
 <asignacion>     ::= IDENTIFICADOR '=' <expresion> ';'
-<si>             ::= 'si' '(' <expresion> ')' '{' <lista_decl> '}'
-                     ('sino' '{' <lista_decl> '}')?
-<mientras>       ::= 'mientras' '(' <expresion> ')' '{' <lista_decl> '}'
-<para>           ::= 'para' '(' <decl_var> <expresion> ';' <asignacion_simple> ')' '{' <lista_decl> '}'
-<mostrar>        ::= 'mostrar' '(' <expresion> ')' ';'
-<leer>           ::= 'leer' '(' IDENTIFICADOR ')' ';'
-<retornar>       ::= 'retornar' <expresion>? ';'
+<splice>         ::= 'splice' '(' <expresion> ')' '{' <lista_decl> '}'
+                     ('otherwise' '{' <lista_decl> '}')?
+<harvest>        ::= 'harvest' '(' <expresion> ')' '{' <lista_decl> '}'
+<inject>         ::= 'inject' '(' <decl_var> <expresion> ';' <asignacion_simple> ')' '{' <lista_decl> '}'
+<broadcast>      ::= 'broadcast' '(' <expresion> ')' ';'
+<listen>         ::= 'listen' '(' IDENTIFICADOR ')' ';'
+<return_stmt>    ::= 'return' <expresion>? ';'
 <llamada_func>   ::= IDENTIFICADOR '(' <args>? ')'
 <args>           ::= <expresion> (',' <expresion>)*
 <expresion>      ::= <expr_or>
@@ -33,8 +36,8 @@ Gramática BNF del lenguaje Pingüino:
 <expr_suma>      ::= <expr_mult> (('+'|'-') <expr_mult>)*
 <expr_mult>      ::= <expr_unaria> (('*'|'/'|'%') <expr_unaria>)*
 <expr_unaria>    ::= ('!'|'-')? <primario>
-<primario>       ::= NUM_ENTERO | NUM_DECIMAL | CADENA | 'verdad' | 'falso'
-                   | 'nulo' | IDENTIFICADOR | <llamada_func>
+<primario>       ::= NUM_ENTERO | NUM_DECIMAL | CADENA | 'active' | 'inert'
+                   | 'null' | IDENTIFICADOR | <llamada_func>
                    | '(' <expresion> ')'
 """
 
@@ -47,7 +50,6 @@ from typing import List, Optional, Any
 # ─────────────────────────────────────────────
 
 class NodoAST:
-    """Clase base para todos los nodos del AST."""
     pass
 
 
@@ -57,7 +59,7 @@ class NodoPrograma(NodoAST):
         self.declaraciones = declaraciones
 
     def __repr__(self):
-        return f"Programa({self.nombre})"
+        return f"Rapture({self.nombre})"
 
 
 class NodoDeclVar(NodoAST):
@@ -71,6 +73,7 @@ class NodoDeclVar(NodoAST):
 
 
 class NodoDeclEscena(NodoAST):
+    """Plasmid — equivalente a función."""
     def __init__(self, nombre: str, params: list, tipo_retorno: str, cuerpo: list):
         self.nombre = nombre
         self.params = params
@@ -78,7 +81,7 @@ class NodoDeclEscena(NodoAST):
         self.cuerpo = cuerpo
 
     def __repr__(self):
-        return f"Escena({self.nombre})"
+        return f"Plasmid({self.nombre})"
 
 
 class NodoAsignacion(NodoAST):
@@ -87,29 +90,32 @@ class NodoAsignacion(NodoAST):
         self.valor = valor
 
     def __repr__(self):
-        return f"Asig({self.nombre} = ...)"
+        return f"Splice({self.nombre} = ...)"
 
 
 class NodoSi(NodoAST):
+    """Splice — equivalente a if/else."""
     def __init__(self, condicion, bloque_si: list, bloque_sino: list = None):
         self.condicion = condicion
         self.bloque_si = bloque_si
         self.bloque_sino = bloque_sino or []
 
     def __repr__(self):
-        return "Si(...)"
+        return "Splice(...)"
 
 
 class NodoMientras(NodoAST):
+    """Harvest — equivalente a while."""
     def __init__(self, condicion, cuerpo: list):
         self.condicion = condicion
         self.cuerpo = cuerpo
 
     def __repr__(self):
-        return "Mientras(...)"
+        return "Harvest(...)"
 
 
 class NodoPara(NodoAST):
+    """Inject — equivalente a for."""
     def __init__(self, inicio, condicion, incremento, cuerpo: list):
         self.inicio = inicio
         self.condicion = condicion
@@ -117,23 +123,25 @@ class NodoPara(NodoAST):
         self.cuerpo = cuerpo
 
     def __repr__(self):
-        return "Para(...)"
+        return "Inject(...)"
 
 
 class NodoMostrar(NodoAST):
+    """Broadcast — equivalente a print."""
     def __init__(self, expresion):
         self.expresion = expresion
 
     def __repr__(self):
-        return "Mostrar(...)"
+        return "Broadcast(...)"
 
 
 class NodoLeer(NodoAST):
+    """Listen — equivalente a input."""
     def __init__(self, variable: str):
         self.variable = variable
 
     def __repr__(self):
-        return f"Leer({self.variable})"
+        return f"Listen({self.variable})"
 
 
 class NodoRetornar(NodoAST):
@@ -141,7 +149,7 @@ class NodoRetornar(NodoAST):
         self.valor = valor
 
     def __repr__(self):
-        return "Retornar(...)"
+        return "Return(...)"
 
 
 class NodoLlamadaFunc(NodoAST):
@@ -150,7 +158,7 @@ class NodoLlamadaFunc(NodoAST):
         self.args = args
 
     def __repr__(self):
-        return f"LlamadaFunc({self.nombre})"
+        return f"Activate({self.nombre})"
 
 
 class NodoBinario(NodoAST):
@@ -206,7 +214,7 @@ class RegistroErrores:
 
     def agregar(self, descripcion: str, linea: int, columna: int, causa: str):
         self.errores.append({
-            'tipo': 'Sintáctico',
+            'tipo': 'Syntactic',
             'descripcion': descripcion,
             'linea': linea,
             'columna': columna,
@@ -215,12 +223,12 @@ class RegistroErrores:
 
     def imprimir(self):
         if not self.errores:
-            print("\n✔ Sin errores sintácticos.")
+            print("\n✔ No syntactic errors — Rapture structurally sound.")
             return
         print("\n" + "═"*90)
-        print(f"{'TABLA DE ERRORES SINTÁCTICOS':^90}")
+        print(f"{'SYNTACTIC ERROR TABLE — RYAN INDUSTRIES BREACH REPORT':^90}")
         print("═"*90)
-        print(f"{'TIPO':<12} {'LÍNEA':<8} {'COLUMNA':<10} {'DESCRIPCIÓN':<35} {'CAUSA'}")
+        print(f"{'TYPE':<12} {'LINE':<8} {'COL':<10} {'DESCRIPTION':<35} {'CAUSE'}")
         print("─"*90)
         for e in self.errores:
             print(f"{e['tipo']:<12} {e['linea']:<8} {e['columna']:<10} {e['descripcion']:<35} {e['causa']}")
@@ -231,7 +239,7 @@ class RegistroErrores:
 #  CLASE ANALIZADOR SINTÁCTICO
 # ─────────────────────────────────────────────
 
-TIPOS_DATO = {'ENTERO', 'DECIMAL', 'TEXTO', 'BANDERA', 'VACIO'}
+TIPOS_DATO = {'INTEGER', 'DECIMAL', 'STRING', 'FLAG', 'VOID'}
 
 
 class AnalizadorSintactico:
@@ -257,26 +265,25 @@ class AnalizadorSintactico:
             return self.avanzar()
         tok = self.token_actual
         self.errores.agregar(
-            f"Se esperaba '{tipo}', se encontró '{tok.tipo}'",
+            f"Expected '{tipo}', found '{tok.tipo}'",
             tok.linea, tok.columna,
-            f"Token inesperado: '{tok.valor}'"
+            f"Unexpected token: '{tok.valor}'"
         )
         raise ErrorSintactico(
-            f"Se esperaba '{tipo}', se encontró '{tok.tipo}' ('{tok.valor}')",
+            f"Expected '{tipo}', found '{tok.tipo}' ('{tok.valor}')",
             tok
         )
 
     def parsear(self) -> Optional[NodoPrograma]:
         try:
-            nodo = self._programa()
-            return nodo
-        except ErrorSintactico as e:
+            return self._programa()
+        except ErrorSintactico:
             return None
 
     # ── Reglas de la gramática ──────────────────────
 
     def _programa(self) -> NodoPrograma:
-        self.esperar('MUNDO')
+        self.esperar('RAPTURE')
         nombre = self.esperar('IDENTIFICADOR').valor
         self.esperar('LLAVE_ABR')
         declaraciones = self._lista_declaraciones()
@@ -291,7 +298,6 @@ class AnalizadorSintactico:
                 if d:
                     decls.append(d)
             except ErrorSintactico:
-                # Recuperación de errores: avanzar hasta el próximo ';' o '}'
                 while self.token_actual.tipo not in ('PUNTO_COMA', 'LLAVE_CIE', 'EOF'):
                     self.avanzar()
                 if self.token_actual.tipo == 'PUNTO_COMA':
@@ -301,40 +307,39 @@ class AnalizadorSintactico:
     def _declaracion(self):
         tok = self.token_actual
 
-        if tok.tipo == 'ESCENA':
+        if tok.tipo == 'PLASMID':
             return self._decl_escena()
         elif tok.tipo in TIPOS_DATO:
             return self._decl_var()
-        elif tok.tipo == 'SI':
+        elif tok.tipo == 'SPLICE':
             return self._si()
-        elif tok.tipo == 'MIENTRAS':
+        elif tok.tipo == 'HARVEST':
             return self._mientras()
-        elif tok.tipo == 'PARA':
+        elif tok.tipo == 'INJECT':
             return self._para()
-        elif tok.tipo == 'MOSTRAR':
+        elif tok.tipo == 'BROADCAST':
             return self._mostrar()
-        elif tok.tipo == 'LEER':
+        elif tok.tipo == 'LISTEN':
             return self._leer()
-        elif tok.tipo == 'RETORNAR':
+        elif tok.tipo == 'RETURN':
             return self._retornar()
-        elif tok.tipo == 'ROMPER':
+        elif tok.tipo == 'ESCAPE':
             self.avanzar()
             self.esperar('PUNTO_COMA')
-            return NodoLiteral('ROMPER', 'romper')
-        elif tok.tipo == 'CONTINUAR':
+            return NodoLiteral('ESCAPE', 'escape')
+        elif tok.tipo == 'PROCEED':
             self.avanzar()
             self.esperar('PUNTO_COMA')
-            return NodoLiteral('CONTINUAR', 'continuar')
+            return NodoLiteral('PROCEED', 'proceed')
         elif tok.tipo == 'IDENTIFICADOR':
-            # Puede ser asignación o llamada a función
             return self._stmt_identificador()
         else:
             self.errores.agregar(
-                f"Declaración inválida: '{tok.valor}'",
+                f"Invalid declaration: '{tok.valor}'",
                 tok.linea, tok.columna,
-                f"Token '{tok.tipo}' no puede iniciar una declaración"
+                f"Token '{tok.tipo}' cannot start a declaration"
             )
-            raise ErrorSintactico(f"Declaración inválida: {tok.tipo}", tok)
+            raise ErrorSintactico(f"Invalid declaration: {tok.tipo}", tok)
 
     def _decl_var(self) -> NodoDeclVar:
         tipo_tok = self.avanzar()
@@ -349,14 +354,13 @@ class AnalizadorSintactico:
 
         self.esperar('PUNTO_COMA')
 
-        # Actualizar tabla de símbolos
         if self.lexer:
             self.lexer.actualizar_tabla_simbolos(nombre, tipo)
 
         return NodoDeclVar(tipo, nombre, valor)
 
     def _decl_escena(self) -> NodoDeclEscena:
-        self.esperar('ESCENA')
+        self.esperar('PLASMID')
         nombre = self.esperar('IDENTIFICADOR').valor
         self.esperar('PAREN_ABR')
 
@@ -369,9 +373,9 @@ class AnalizadorSintactico:
         tipo_ret_tok = self.avanzar()
         if tipo_ret_tok.tipo not in TIPOS_DATO:
             self.errores.agregar(
-                f"Tipo de retorno inválido: '{tipo_ret_tok.valor}'",
+                f"Invalid return type: '{tipo_ret_tok.valor}'",
                 tipo_ret_tok.linea, tipo_ret_tok.columna,
-                "Se esperaba un tipo de dato válido"
+                "Expected a valid data type"
             )
         tipo_retorno = tipo_ret_tok.valor.lower()
 
@@ -379,9 +383,8 @@ class AnalizadorSintactico:
         cuerpo = self._lista_declaraciones()
         self.esperar('LLAVE_CIE')
 
-        # Actualizar tabla de símbolos
         if self.lexer:
-            self.lexer.actualizar_tabla_simbolos(nombre, tipo_retorno, 'funcion')
+            self.lexer.actualizar_tabla_simbolos(nombre, tipo_retorno, 'function')
 
         return NodoDeclEscena(nombre, params, tipo_retorno, cuerpo)
 
@@ -400,7 +403,7 @@ class AnalizadorSintactico:
         return params
 
     def _si(self) -> NodoSi:
-        self.esperar('SI')
+        self.esperar('SPLICE')
         self.esperar('PAREN_ABR')
         condicion = self._expresion()
         self.esperar('PAREN_CIE')
@@ -409,7 +412,7 @@ class AnalizadorSintactico:
         self.esperar('LLAVE_CIE')
 
         bloque_sino = []
-        if self.token_actual.tipo == 'SINO':
+        if self.token_actual.tipo == 'OTHERWISE':
             self.avanzar()
             self.esperar('LLAVE_ABR')
             bloque_sino = self._lista_declaraciones()
@@ -418,7 +421,7 @@ class AnalizadorSintactico:
         return NodoSi(condicion, bloque_si, bloque_sino)
 
     def _mientras(self) -> NodoMientras:
-        self.esperar('MIENTRAS')
+        self.esperar('HARVEST')
         self.esperar('PAREN_ABR')
         condicion = self._expresion()
         self.esperar('PAREN_CIE')
@@ -428,14 +431,11 @@ class AnalizadorSintactico:
         return NodoMientras(condicion, cuerpo)
 
     def _para(self) -> NodoPara:
-        self.esperar('PARA')
+        self.esperar('INJECT')
         self.esperar('PAREN_ABR')
-        # inicio: declaración de variable
         inicio = self._decl_var()
-        # condición
         condicion = self._expresion()
         self.esperar('PUNTO_COMA')
-        # incremento: asignación simple sin punto_coma
         nombre = self.esperar('IDENTIFICADOR').valor
         self.esperar('ASIGNACION')
         valor = self._expresion()
@@ -447,7 +447,7 @@ class AnalizadorSintactico:
         return NodoPara(inicio, condicion, incremento, cuerpo)
 
     def _mostrar(self) -> NodoMostrar:
-        self.esperar('MOSTRAR')
+        self.esperar('BROADCAST')
         self.esperar('PAREN_ABR')
         expr = self._expresion()
         self.esperar('PAREN_CIE')
@@ -455,7 +455,7 @@ class AnalizadorSintactico:
         return NodoMostrar(expr)
 
     def _leer(self) -> NodoLeer:
-        self.esperar('LEER')
+        self.esperar('LISTEN')
         self.esperar('PAREN_ABR')
         var = self.esperar('IDENTIFICADOR').valor
         self.esperar('PAREN_CIE')
@@ -463,7 +463,7 @@ class AnalizadorSintactico:
         return NodoLeer(var)
 
     def _retornar(self) -> NodoRetornar:
-        self.esperar('RETORNAR')
+        self.esperar('RETURN')
         valor = None
         if self.token_actual.tipo != 'PUNTO_COMA':
             valor = self._expresion()
@@ -488,11 +488,11 @@ class AnalizadorSintactico:
         else:
             tok = self.token_actual
             self.errores.agregar(
-                f"Instrucción incompleta para '{nombre}'",
+                f"Incomplete instruction for '{nombre}'",
                 tok.linea, tok.columna,
-                "Se esperaba '=' o '(' después del identificador"
+                "Expected '=' or '(' after identifier"
             )
-            raise ErrorSintactico("Instrucción incompleta", tok)
+            raise ErrorSintactico("Incomplete instruction", tok)
 
     def _argumentos(self) -> list:
         args = [self._expresion()]
@@ -559,25 +559,24 @@ class AnalizadorSintactico:
 
         if tok.tipo == 'NUM_ENTERO':
             self.avanzar()
-            return NodoLiteral('entero', int(tok.valor))
+            return NodoLiteral('integer', int(tok.valor))
         elif tok.tipo == 'NUM_DECIMAL':
             self.avanzar()
             return NodoLiteral('decimal', float(tok.valor))
         elif tok.tipo == 'CADENA':
             self.avanzar()
-            return NodoLiteral('texto', tok.valor[1:-1])  # sin comillas
-        elif tok.tipo == 'VERDAD':
+            return NodoLiteral('string', tok.valor[1:-1])
+        elif tok.tipo == 'ACTIVE':
             self.avanzar()
-            return NodoLiteral('bandera', True)
-        elif tok.tipo == 'FALSO':
+            return NodoLiteral('flag', True)
+        elif tok.tipo == 'INERT':
             self.avanzar()
-            return NodoLiteral('bandera', False)
-        elif tok.tipo == 'NULO':
+            return NodoLiteral('flag', False)
+        elif tok.tipo == 'NULL':
             self.avanzar()
-            return NodoLiteral('nulo', None)
+            return NodoLiteral('null', None)
         elif tok.tipo == 'IDENTIFICADOR':
             self.avanzar()
-            # ¿Es llamada a función?
             if self.token_actual.tipo == 'PAREN_ABR':
                 self.avanzar()
                 args = []
@@ -593,11 +592,11 @@ class AnalizadorSintactico:
             return expr
         else:
             self.errores.agregar(
-                f"Expresión inválida: '{tok.valor}'",
+                f"Invalid expression: '{tok.valor}'",
                 tok.linea, tok.columna,
-                f"Token inesperado '{tok.tipo}' en expresión"
+                f"Unexpected token '{tok.tipo}' in expression"
             )
-            raise ErrorSintactico(f"Expresión inválida: {tok.tipo}", tok)
+            raise ErrorSintactico(f"Invalid expression: {tok.tipo}", tok)
 
 
 # ─────────────────────────────────────────────
@@ -607,7 +606,7 @@ class AnalizadorSintactico:
 class ImpresoreAST:
     @staticmethod
     def imprimir(nodo, prefijo: str = "", es_ultimo: bool = True):
-        conector = "└── " if es_ultimo else "├── "
+        conector  = "└── " if es_ultimo else "├── "
         extension = "    " if es_ultimo else "│   "
 
         print(prefijo + conector + ImpresoreAST._nombre(nodo))
@@ -629,29 +628,29 @@ class ImpresoreAST:
     @staticmethod
     def _nombre(nodo) -> str:
         if isinstance(nodo, NodoPrograma):
-            return f"🌍 MUNDO '{nodo.nombre}'"
+            return f"🌊 RAPTURE '{nodo.nombre}'"
         elif isinstance(nodo, NodoDeclVar):
-            return f"📦 DECL_VAR [{nodo.tipo}] {nodo.nombre}"
+            return f"💉 DECL_VAR [{nodo.tipo}] {nodo.nombre}"
         elif isinstance(nodo, NodoDeclEscena):
-            return f"🎬 ESCENA '{nodo.nombre}' -> {nodo.tipo_retorno}"
+            return f"⚗️  PLASMID '{nodo.nombre}' -> {nodo.tipo_retorno}"
         elif isinstance(nodo, NodoAsignacion):
-            return f"✏️  ASIGNACION {nodo.nombre}"
+            return f"✏️  ASSIGN {nodo.nombre}"
         elif isinstance(nodo, NodoSi):
-            return "🔀 SI"
+            return "🔀 SPLICE"
         elif isinstance(nodo, NodoMientras):
-            return "🔁 MIENTRAS"
+            return "🔁 HARVEST"
         elif isinstance(nodo, NodoPara):
-            return "🔂 PARA"
+            return "🔂 INJECT"
         elif isinstance(nodo, NodoMostrar):
-            return "🖥️  MOSTRAR"
+            return "📻 BROADCAST"
         elif isinstance(nodo, NodoLeer):
-            return f"⌨️  LEER → {nodo.variable}"
+            return f"🎙️  LISTEN → {nodo.variable}"
         elif isinstance(nodo, NodoRetornar):
-            return "↩️  RETORNAR"
+            return "↩️  RETURN"
         elif isinstance(nodo, NodoLlamadaFunc):
-            return f"📞 LLAMADA {nodo.nombre}()"
+            return f"⚡ ACTIVATE {nodo.nombre}()"
         elif isinstance(nodo, NodoBinario):
-            return f"⚡ BINOP '{nodo.operador}'"
+            return f"⚙️  BINOP '{nodo.operador}'"
         elif isinstance(nodo, NodoUnario):
             return f"➖ UNOP '{nodo.operador}'"
         elif isinstance(nodo, NodoLiteral):
@@ -671,16 +670,16 @@ class ImpresoreAST:
         elif isinstance(nodo, NodoAsignacion):
             return [nodo.valor]
         elif isinstance(nodo, NodoSi):
-            hijos = [('condición', nodo.condicion),
-                     ('si-verdad', nodo.bloque_si)]
+            hijos = [('condition', nodo.condicion),
+                     ('splice-true', nodo.bloque_si)]
             if nodo.bloque_sino:
-                hijos.append(('sino', nodo.bloque_sino))
+                hijos.append(('otherwise', nodo.bloque_sino))
             return hijos
         elif isinstance(nodo, NodoMientras):
-            return [('condición', nodo.condicion), ('cuerpo', nodo.cuerpo)]
+            return [('condition', nodo.condicion), ('body', nodo.cuerpo)]
         elif isinstance(nodo, NodoPara):
-            return [('inicio', nodo.inicio), ('condición', nodo.condicion),
-                    ('incremento', nodo.incremento), ('cuerpo', nodo.cuerpo)]
+            return [('init', nodo.inicio), ('condition', nodo.condicion),
+                    ('increment', nodo.incremento), ('body', nodo.cuerpo)]
         elif isinstance(nodo, NodoMostrar):
             return [nodo.expresion]
         elif isinstance(nodo, NodoRetornar):
@@ -698,40 +697,37 @@ class ImpresoreAST:
 #  FUNCIÓN PRINCIPAL DE ANÁLISIS
 # ─────────────────────────────────────────────
 
-def analizar_codigo(codigo: str, titulo: str = "Programa") -> dict:
+def analizar_codigo(codigo: str, titulo: str = "Program") -> dict:
     print("\n" + "╔" + "═"*68 + "╗")
-    print(f"║{'ANÁLISIS: ' + titulo:^68}║")
+    print(f"║{'RAPTURE ANALYSIS: ' + titulo:^68}║")
     print("╚" + "═"*68 + "╝")
-    print("\n📄 Código fuente:")
+    print("\n📄 Source code:")
     print("─"*70)
     for i, linea in enumerate(codigo.strip().split('\n'), 1):
         print(f"  {i:>3} │ {linea}")
     print("─"*70)
 
-    # Análisis léxico
-    lexer = AnalizadorLexico()
+    lexer  = AnalizadorLexico()
     tokens = lexer.analizar(codigo)
     lexer.imprimir_tokens()
     lexer.imprimir_tabla_simbolos()
     lexer.imprimir_errores()
 
-    # Análisis sintáctico
     parser = AnalizadorSintactico(tokens, lexer)
-    ast = parser.parsear()
+    ast    = parser.parsear()
 
-    print("\n🌳 Árbol de Derivación:")
+    print("\n🌊 Derivation Tree:")
     print("─"*70)
     if ast:
         ImpresoreAST.imprimir(ast, "", True)
-        print("\n✔ ANÁLISIS SINTÁCTICO EXITOSO")
+        print("\n✔ SYNTACTIC ANALYSIS SUCCESSFUL — Welcome to Rapture")
     else:
-        print("  [No se pudo construir el árbol por errores sintácticos]")
+        print("  [Could not build tree — splicer interference detected]")
 
     parser.errores.imprimir()
 
-    # Errores léxicos del lexer
     errores_lexicos = [
-        {'tipo': 'Léxico', 'descripcion': e.descripcion,
+        {'tipo': 'Lexical', 'descripcion': e.descripcion,
          'linea': e.linea, 'columna': e.columna, 'causa': e.causa}
         for e in lexer.errores
     ]
@@ -747,12 +743,12 @@ def analizar_codigo(codigo: str, titulo: str = "Programa") -> dict:
 
 if __name__ == '__main__':
     codigo = '''
-mundo PrimerJuego {
-    entero vidas = 3;
-    mostrar("Iniciando...");
-    si (vidas > 0) {
-        mostrar("Jugador activo");
+rapture SubjectDelta {
+    integer adam = 50;
+    broadcast("Initializing ADAM sequence...");
+    splice (adam > 0) {
+        broadcast("Subject is active");
     }
 }
 '''
-    analizar_codigo(codigo, "Prueba Básica")
+    analizar_codigo(codigo, "Basic Test")

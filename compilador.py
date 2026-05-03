@@ -1,16 +1,15 @@
 """
 ╔══════════════════════════════════════════════════════════════════════╗
 ║                                                                      ║
-║    ██████╗ ██╗███╗   ██╗ ██████╗ ██╗   ██╗██╗███╗   ██╗ ██████╗    ║
-║    ██╔══██╗██║████╗  ██║██╔════╝ ██║   ██║██║████╗  ██║██╔═══██╗   ║
-║    ██████╔╝██║██╔██╗ ██║██║  ███╗██║   ██║██║██╔██╗ ██║██║   ██║   ║
-║    ██╔═══╝ ██║██║╚██╗██║██║   ██║██║   ██║██║██║╚██╗██║██║   ██║   ║
-║    ██║     ██║██║ ╚████║╚██████╔╝╚██████╔╝██║██║ ╚████║╚██████╔╝   ║
-║    ╚═╝     ╚═╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝ ╚═╝╚═╝  ╚═══╝ ╚═════╝   ║
+║  ██████╗  █████╗ ██████╗ ████████╗██╗   ██╗██████╗ ███████╗          ║
+║  ██╔══██╗██╔══██╗██╔══██╗╚══██╔══╝██║   ██║██╔══██╗██╔════╝          ║
+║  ██████╔╝███████║██████╔╝   ██║   ██║   ██║██████╔╝█████╗            ║
+║  ██╔══██╗██╔══██║██╔═══╝    ██║   ██║   ██║██╔══██╗██╔══╝            ║
+║  ██║  ██║██║  ██║██║        ██║   ╚██████╔╝██║  ██║███████╗          ║
+║  ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝        ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝          ║
 ║                                                                      ║
-║         Mini-Compilador | Lenguaje Pingüino v1.0                    ║
-║         Compiladores 2026 | UMG Jutiapa                             ║
-║         Catedrática: Inga. M.A. Sheyla Esquivel                     ║
+║         BioShock Lang Compiler v1.0                                  ║
+║         "A man chooses. A slave compiles."                           ║
 ╚══════════════════════════════════════════════════════════════════════╝
 """
 
@@ -27,7 +26,7 @@ def limpiar_pantalla():
 def mostrar_banner():
     print("""
 ╔══════════════════════════════════════════════════════════════════════╗
-║  🐧  COMPILADOR PINGÜINO v1.0  —  Lenguaje para Videojuegos  🎮    ║
+║  🌊  BIOSHOCK LANG COMPILER v1.0  —  Welcome to Rapture  ⚗️         ║
 ║      Universidad Mariano Gálvez | Compiladores 2026                 ║
 ╚══════════════════════════════════════════════════════════════════════╝
 """)
@@ -36,167 +35,166 @@ def mostrar_banner():
 def menu_principal():
     mostrar_banner()
     print("  ┌─────────────────────────────────────────┐")
-    print("  │           MENÚ PRINCIPAL                 │")
+    print("  │         RYAN INDUSTRIES — MENU          │")
     print("  ├─────────────────────────────────────────┤")
-    print("  │  [1] Compilar archivo .pingu             │")
-    print("  │  [2] Compilar código desde consola       │")
-    print("  │  [3] Ejecutar pruebas válidas            │")
-    print("  │  [4] Ejecutar pruebas con errores        │")
-    print("  │  [5] Ver palabras reservadas             │")
-    print("  │  [6] Ver gramática BNF                   │")
-    print("  │  [0] Salir                               │")
+    print("  │  [1] Compile .rapture file              │")
+    print("  │  [2] Compile code from console          │")
+    print("  │  [3] Run valid test programs            │")
+    print("  │  [4] Run error test programs            │")
+    print("  │  [5] View reserved words                │")
+    print("  │  [6] View BNF grammar                   │")
+    print("  │  [0] Exit Rapture                       │")
     print("  └─────────────────────────────────────────┘")
-    return input("\n  Selecciona una opción: ").strip()
+    return input("\n  Choose your path, citizen: ").strip()
 
 
 def compilar_archivo():
-    ruta = input("\n  📂 Ruta del archivo .pingu: ").strip()
+    ruta = input("\n  📂 Path to .rapture file: ").strip()
     if not os.path.exists(ruta):
-        print(f"\n  ❌ El archivo '{ruta}' no existe.")
+        print(f"\n  ❌ File '{ruta}' not found.")
         return
     with open(ruta, 'r', encoding='utf-8') as f:
         codigo = f.read()
     nombre = os.path.basename(ruta)
     analizar_codigo(codigo, nombre)
-    input("\n  Presiona Enter para continuar...")
+    input("\n  Press Enter to continue...")
 
 
 def compilar_consola():
-    print("\n  📝 Escribe tu código Pingüino (escribe 'FIN' en una línea para terminar):")
+    print("\n  📝 Write your BioShock Lang code (type 'END' on a line to finish):")
     print("  " + "─"*50)
     lineas = []
     while True:
         linea = input("  ")
-        if linea.strip().upper() == 'FIN':
+        if linea.strip().upper() == 'END':
             break
         lineas.append(linea)
     codigo = '\n'.join(lineas)
     if codigo.strip():
-        analizar_codigo(codigo, "Código de consola")
+        analizar_codigo(codigo, "Console input")
     else:
-        print("\n  ⚠️  No se ingresó código.")
-    input("\n  Presiona Enter para continuar...")
+        print("\n  ⚠️  No code entered. The void awaits.")
+    input("\n  Press Enter to continue...")
 
 
 def ver_palabras_reservadas():
     from lexer import PALABRAS_RESERVADAS
-    print("\n" + "═"*65)
-    print(f"{'PALABRAS RESERVADAS DEL LENGUAJE PINGÜINO':^65}")
-    print("═"*65)
-    print(f"{'PALABRA':<15} {'TOKEN':<20} {'DESCRIPCIÓN / USO'}")
-    print("─"*65)
+    print("\n" + "═"*70)
+    print(f"{'BIOSHOCK LANG — RESERVED WORDS (RAPTURE CODEX)':^70}")
+    print("═"*70)
+    print(f"{'WORD':<15} {'TOKEN':<20} {'DESCRIPTION / USAGE'}")
+    print("─"*70)
 
     descripciones = {
-        'si':        'Condicional — si (condicion) { ... }',
-        'sino':      'Alternativa — sino { ... }',
-        'mientras':  'Bucle — mientras (cond) { ... }',
-        'para':      'Bucle con contador — para (init; cond; inc) { ... }',
-        'romper':    'Salir del bucle — romper;',
-        'continuar': 'Siguiente iteración — continuar;',
-        'retornar':  'Retornar valor — retornar expr;',
-        'entero':    'Tipo número entero — entero x = 5;',
-        'decimal':   'Tipo número decimal — decimal y = 3.14;',
-        'texto':     'Tipo cadena — texto nombre = "hola";',
-        'bandera':   'Tipo booleano — bandera activo = verdad;',
-        'vacio':     'Sin retorno — escena foo() -> vacio { }',
-        'verdad':    'Valor booleano true — bandera b = verdad;',
-        'falso':     'Valor booleano false — bandera b = falso;',
-        'escena':    'Definir función — escena nombre() -> tipo { }',
-        'mundo':     'Bloque principal — mundo NombreJuego { }',
-        'jugador':   'Estructura jugador (reservado para extensión)',
-        'objeto':    'Objeto del juego (reservado para extensión)',
-        'evento':    'Manejador evento (reservado para extensión)',
-        'mostrar':   'Imprimir en pantalla — mostrar("texto");',
-        'leer':      'Leer entrada — leer(variable);',
-        'nulo':      'Valor nulo — entero x = nulo;',
+        'splice':    'if — splice (condition) { ... }',
+        'otherwise': 'else — otherwise { ... }',
+        'harvest':   'while — harvest (cond) { ... }',
+        'inject':    'for — inject (init; cond; inc) { ... }',
+        'escape':    'break — escape;',
+        'proceed':   'continue — proceed;',
+        'return':    'return value — return expr;',
+        'integer':   'int type — integer adam = 100;',
+        'decimal':   'float type — decimal eve = 3.14;',
+        'string':    'string type — string name = "Delta";',
+        'flag':      'boolean type — flag active = active;',
+        'void':      'no return — plasmid foo() -> void { }',
+        'active':    'boolean true — flag b = active;',
+        'inert':     'boolean false — flag b = inert;',
+        'plasmid':   'function — plasmid name() -> type { }',
+        'rapture':   'main block — rapture CityName { }',
+        'citizen':   'citizen struct (reserved for extension)',
+        'splicer':   'splicer object (reserved for extension)',
+        'event':     'event handler (reserved for extension)',
+        'broadcast': 'print to screen — broadcast("msg");',
+        'listen':    'read input — listen(variable);',
+        'null':      'null value — integer x = null;',
     }
 
-    from lexer import PALABRAS_RESERVADAS
     for palabra, token in sorted(PALABRAS_RESERVADAS.items()):
         desc = descripciones.get(palabra, '')
         print(f"  {palabra:<13} {token:<20} {desc}")
-    print("═"*65)
-    print(f"\n  Total: {len(PALABRAS_RESERVADAS)} palabras reservadas")
-    input("\n  Presiona Enter para continuar...")
+    print("═"*70)
+    print(f"\n  Total: {len(PALABRAS_RESERVADAS)} reserved words in the Rapture Codex")
+    input("\n  Press Enter to continue...")
 
 
 def ver_gramatica():
     print("""
 ╔══════════════════════════════════════════════════════════════════════╗
-║            GRAMÁTICA BNF DEL LENGUAJE PINGÜINO                       ║
+║         BIOSHOCK LANG — BNF GRAMMAR (RAPTURE SYNTAX CODEX)          ║
 ╚══════════════════════════════════════════════════════════════════════╝
 
-<programa>       ::= 'mundo' IDENTIFICADOR '{' <lista_decl> '}'
+<programa>       ::= 'rapture' IDENTIFIER '{' <decl_list> '}'
 
-<lista_decl>     ::= { <declaracion> }
+<decl_list>      ::= { <declaration> }
 
-<declaracion>    ::= <decl_var>
-                   | <decl_escena>
-                   | <instruccion>
+<declaration>    ::= <decl_var>
+                   | <decl_plasmid>
+                   | <instruction>
 
-<decl_var>       ::= <tipo> IDENTIFICADOR [ '=' <expresion> ] ';'
+<decl_var>       ::= <type> IDENTIFIER [ '=' <expression> ] ';'
 
-<tipo>           ::= 'entero' | 'decimal' | 'texto' | 'bandera' | 'vacio'
+<type>           ::= 'integer' | 'decimal' | 'string' | 'flag' | 'void'
 
-<decl_escena>    ::= 'escena' IDENTIFICADOR '(' [ <params> ] ')' '->' <tipo>
-                     '{' <lista_decl> '}'
+<decl_plasmid>   ::= 'plasmid' IDENTIFIER '(' [ <params> ] ')' '->' <type>
+                     '{' <decl_list> '}'
 
 <params>         ::= <param> { ',' <param> }
-<param>          ::= <tipo> IDENTIFICADOR
+<param>          ::= <type> IDENTIFIER
 
-<instruccion>    ::= <asignacion>
-                   | <si>
-                   | <mientras>
-                   | <para>
-                   | <mostrar>
-                   | <leer>
-                   | <retornar>
-                   | <llamada_func> ';'
-                   | 'romper' ';'
-                   | 'continuar' ';'
+<instruction>    ::= <assignment>
+                   | <splice>
+                   | <harvest>
+                   | <inject>
+                   | <broadcast>
+                   | <listen>
+                   | <return_stmt>
+                   | <func_call> ';'
+                   | 'escape' ';'
+                   | 'proceed' ';'
 
-<asignacion>     ::= IDENTIFICADOR '=' <expresion> ';'
+<assignment>     ::= IDENTIFIER '=' <expression> ';'
 
-<si>             ::= 'si' '(' <expresion> ')' '{' <lista_decl> '}'
-                     [ 'sino' '{' <lista_decl> '}' ]
+<splice>         ::= 'splice' '(' <expression> ')' '{' <decl_list> '}'
+                     [ 'otherwise' '{' <decl_list> '}' ]
 
-<mientras>       ::= 'mientras' '(' <expresion> ')' '{' <lista_decl> '}'
+<harvest>        ::= 'harvest' '(' <expression> ')' '{' <decl_list> '}'
 
-<para>           ::= 'para' '(' <decl_var> <expresion> ';' <asignacion_simple> ')'
-                     '{' <lista_decl> '}'
+<inject>         ::= 'inject' '(' <decl_var> <expression> ';' <assign_simple> ')'
+                     '{' <decl_list> '}'
 
-<mostrar>        ::= 'mostrar' '(' <expresion> ')' ';'
-<leer>           ::= 'leer' '(' IDENTIFICADOR ')' ';'
-<retornar>       ::= 'retornar' [ <expresion> ] ';'
+<broadcast>      ::= 'broadcast' '(' <expression> ')' ';'
+<listen>         ::= 'listen' '(' IDENTIFIER ')' ';'
+<return_stmt>    ::= 'return' [ <expression> ] ';'
 
-<llamada_func>   ::= IDENTIFICADOR '(' [ <args> ] ')'
-<args>           ::= <expresion> { ',' <expresion> }
+<func_call>      ::= IDENTIFIER '(' [ <args> ] ')'
+<args>           ::= <expression> { ',' <expression> }
 
-<expresion>      ::= <expr_or>
+<expression>     ::= <expr_or>
 <expr_or>        ::= <expr_and> { '||' <expr_and> }
 <expr_and>       ::= <expr_comp> { '&&' <expr_comp> }
-<expr_comp>      ::= <expr_suma> [ ('=='|'!='|'<'|'>'|'<='|'>=') <expr_suma> ]
-<expr_suma>      ::= <expr_mult> { ('+'|'-') <expr_mult> }
-<expr_mult>      ::= <expr_unaria> { ('*'|'/'|'%') <expr_unaria> }
-<expr_unaria>    ::= [ '!' | '-' ] <primario>
-<primario>       ::= NUM_ENTERO | NUM_DECIMAL | CADENA
-                   | 'verdad' | 'falso' | 'nulo'
-                   | IDENTIFICADOR | <llamada_func>
-                   | '(' <expresion> ')'
+<expr_comp>      ::= <expr_sum> [ ('=='|'!='|'<'|'>'|'<='|'>=') <expr_sum> ]
+<expr_sum>       ::= <expr_mult> { ('+'|'-') <expr_mult> }
+<expr_mult>      ::= <expr_unary> { ('*'|'/'|'%') <expr_unary> }
+<expr_unary>     ::= [ '!' | '-' ] <primary>
+<primary>        ::= NUM_INT | NUM_DEC | STRING_LIT
+                   | 'active' | 'inert' | 'null'
+                   | IDENTIFIER | <func_call>
+                   | '(' <expression> ')'
 """)
-    input("\n  Presiona Enter para continuar...")
+    input("\n  Press Enter to continue...")
 
 
 def ejecutar_pruebas_validas():
-    print("\n  🧪 Ejecutando pruebas válidas...\n")
+    print("\n  🧪 Running valid test programs...\n")
     import pruebas_validas
-    input("\n  Presiona Enter para continuar...")
+    input("\n  Press Enter to continue...")
 
 
 def ejecutar_pruebas_errores():
-    print("\n  🧪 Ejecutando pruebas con errores...\n")
+    print("\n  🧪 Running error test programs...\n")
     import pruebas_errores
-    input("\n  Presiona Enter para continuar...")
+    input("\n  Press Enter to continue...")
 
 
 def main():
@@ -216,11 +214,11 @@ def main():
         elif opcion == '6':
             ver_gramatica()
         elif opcion == '0':
-            print("\n  🐧 ¡Hasta luego! Gracias por usar Compilador Pingüino.\n")
+            print("\n  🌊 The city of Rapture bids you farewell, citizen.\n")
             sys.exit(0)
         else:
-            print("\n  ⚠️  Opción no válida. Intenta de nuevo.")
-            input("  Presiona Enter para continuar...")
+            print("\n  ⚠️  Invalid option. The splicers grow restless.")
+            input("  Press Enter to continue...")
 
 
 if __name__ == '__main__':

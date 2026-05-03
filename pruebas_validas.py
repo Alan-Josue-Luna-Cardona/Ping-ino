@@ -1,106 +1,89 @@
 """
 ╔══════════════════════════════════════════════════════════════╗
-║     LENGUAJE PINGÜINO - PROGRAMAS DE PRUEBA VÁLIDOS          ║
-║     5 programas correctos que demuestran el lenguaje         ║
+║   BIOSHOCK LANG — Valid Test Programs                        ║
+║   5 programs that should compile without errors              ║
 ╚══════════════════════════════════════════════════════════════╝
 """
 
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parser_pinguino import analizar_codigo
 
-# ════════════════════════════════════════════════════════════
-#  PRUEBA VÁLIDA 1: Sistema básico de vidas
-# ════════════════════════════════════════════════════════════
-prueba1 = '''
-mundo SistemaVidas {
-    entero vidas = 3;
-    entero puntos = 0;
-    bandera jugando = verdad;
-    mostrar("=== PINGÜINO RPG ===");
-    mostrar(vidas);
+# ─────────────────────────────────────────────
+#  TEST 1: Variable declarations + broadcast
+# ─────────────────────────────────────────────
+analizar_codigo("""
+rapture RaptureVault {
+    integer adam   = 100;
+    decimal eve    = 50.5;
+    string  name   = "Subject Delta";
+    flag    alive  = active;
+    broadcast("ADAM registry initialized");
 }
-'''
+""", "TEST-1: Variables & Broadcast")
 
-# ════════════════════════════════════════════════════════════
-#  PRUEBA VÁLIDA 2: Condicional con si/sino
-# ════════════════════════════════════════════════════════════
-prueba2 = '''
-mundo VerificadorNivel {
-    entero nivel = 5;
-    entero experiencia = 1200;
-    si (experiencia >= 1000) {
-        mostrar("Nivel avanzado desbloqueado");
-        nivel = nivel + 1;
-    } sino {
-        mostrar("Necesitas mas experiencia");
+# ─────────────────────────────────────────────
+#  TEST 2: Splice (if/otherwise)
+# ─────────────────────────────────────────────
+analizar_codigo("""
+rapture SplicerCheck {
+    integer adam   = 75;
+    integer threat = 3;
+    splice (adam >= 50) {
+        broadcast("Plasmid active");
+        threat = threat - 1;
+    } otherwise {
+        broadcast("No ADAM available");
     }
+    broadcast(threat);
 }
-'''
+""", "TEST-2: Splice Conditional")
 
-# ════════════════════════════════════════════════════════════
-#  PRUEBA VÁLIDA 3: Bucle mientras (game loop básico)
-# ════════════════════════════════════════════════════════════
-prueba3 = '''
-mundo BucleDeJuego {
-    entero ronda = 1;
-    entero maxRondas = 5;
-    mientras (ronda <= maxRondas) {
-        mostrar(ronda);
-        ronda = ronda + 1;
+# ─────────────────────────────────────────────
+#  TEST 3: Harvest loop (while)
+# ─────────────────────────────────────────────
+analizar_codigo("""
+rapture HarvestLoop {
+    integer sisters   = 4;
+    integer collected = 0;
+    harvest (sisters > 0) {
+        collected = collected + 80;
+        sisters   = sisters - 1;
+        broadcast(sisters);
     }
-    mostrar("Juego finalizado");
+    broadcast(collected);
 }
-'''
+""", "TEST-3: Harvest Loop")
 
-# ════════════════════════════════════════════════════════════
-#  PRUEBA VÁLIDA 4: Escena (función) con retorno
-# ════════════════════════════════════════════════════════════
-prueba4 = '''
-mundo CalculadoraDanio {
-    escena calcularDamage(entero base) -> entero {
-        entero resultado = base * 2;
-        retornar resultado;
+# ─────────────────────────────────────────────
+#  TEST 4: Plasmid (function with return)
+# ─────────────────────────────────────────────
+analizar_codigo("""
+rapture PlasmidLab {
+    plasmid amplify(integer base) -> integer {
+        integer result = base * 3;
+        return result;
     }
-    entero danio = 0;
-    mostrar("Sistema de danio listo");
+    integer power = 0;
+    flag    ready = inert;
+    broadcast("Plasmid chamber online");
 }
-'''
+""", "TEST-4: Plasmid Definition")
 
-# ════════════════════════════════════════════════════════════
-#  PRUEBA VÁLIDA 5: Bucle para y operaciones lógicas
-# ════════════════════════════════════════════════════════════
-prueba5 = '''
-mundo GeneradorMapas {
-    entero anchoMapa = 10;
-    entero altoMapa = 8;
-    texto nombreMapa = "Nivel01";
-    bandera mapaListo = falso;
-    para (entero i = 0; i < anchoMapa; i = i + 1) {
-        mostrar(i);
+# ─────────────────────────────────────────────
+#  TEST 5: Inject loop (for) + nested splice
+# ─────────────────────────────────────────────
+analizar_codigo("""
+rapture RaptureDistricts {
+    integer district = 1;
+    inject (integer i = 1; i <= 3; i = i + 1) {
+        splice (i == 1) {
+            broadcast("Fort Frolic cleared");
+        } otherwise {
+            broadcast("District cleared");
+        }
+        district = district + 1;
     }
-    mapaListo = verdad;
-    mostrar(nombreMapa);
+    broadcast(district);
 }
-'''
-
-if __name__ == '__main__':
-    pruebas = [
-        (prueba1, "VÁLIDA 1 - Sistema de Vidas"),
-        (prueba2, "VÁLIDA 2 - Condicional Si/Sino"),
-        (prueba3, "VÁLIDA 3 - Bucle Mientras"),
-        (prueba4, "VÁLIDA 4 - Escena con Retorno"),
-        (prueba5, "VÁLIDA 5 - Bucle Para con Escena"),
-    ]
-
-    resultados = []
-    for codigo, titulo in pruebas:
-        resultado = analizar_codigo(codigo, titulo)
-        resultados.append(resultado)
-        print("\n" + "░"*70 + "\n")
-
-    print("\n" + "★"*70)
-    print(f"{'RESUMEN DE PRUEBAS VÁLIDAS':^70}")
-    print("★"*70)
-    for i, ((_, titulo), res) in enumerate(zip(pruebas, resultados), 1):
-        estado = "✔ APROBADO" if res['ast'] and not res['errores_sintacticos'] else "✘ FALLIDO"
-        print(f"  Prueba {i}: {titulo:<45} {estado}")
-    print("★"*70)
+""", "TEST-5: Inject Loop + Nested Splice")

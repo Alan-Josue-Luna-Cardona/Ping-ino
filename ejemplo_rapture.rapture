@@ -1,0 +1,68 @@
+// ╔══════════════════════════════════════════════════════════════╗
+// ║   BIOSHOCK LANG — Example Program                            ║
+// ║   "Is a man not entitled to the sweat of his brow?"          ║
+// ║                              — Andrew Ryan                   ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+rapture WelcomeToRapture {
+
+    // ── Citizen stats ─────────────────────────────────────────
+    integer adam      = 200;
+    integer eve       = 100;
+    integer level     = 1;
+    integer lives     = 3;
+    string  subject   = "Subject Delta";
+    flag    spliced   = inert;
+
+    // ── Plasmid: calculate damage bonus ───────────────────────
+    plasmid calcDamage(integer base) -> integer {
+        integer amplified = base * 3;
+        return amplified;
+    }
+
+    // ── Plasmid: harvest ADAM from Little Sisters ──────────────
+    plasmid harvestSister(integer sisterAdam) -> integer {
+        integer gained = sisterAdam * 2;
+        broadcast("ADAM harvested:");
+        broadcast(gained);
+        return gained;
+    }
+
+    // ── Main sequence ──────────────────────────────────────────
+    broadcast("=== WELCOME TO RAPTURE ===");
+    broadcast(subject);
+
+    // Splice conditional — check ADAM levels
+    splice (adam >= 100) {
+        broadcast("ADAM levels nominal — plasmids available");
+        spliced = active;
+    } otherwise {
+        broadcast("ADAM critical — seek a Little Sister");
+    }
+
+    // Harvest loop — collect ADAM across 4 sisters
+    integer sisters  = 4;
+    integer totalAdam = 0;
+
+    harvest (sisters > 0) {
+        totalAdam = totalAdam + 80;
+        sisters = sisters - 1;
+        broadcast(sisters);
+    }
+
+    broadcast("Total ADAM collected:");
+    broadcast(totalAdam);
+
+    // Inject loop — level through Rapture's districts
+    inject (integer district = 1; district <= 3; district = district + 1) {
+        splice (district == 1) {
+            broadcast("Fort Frolic — cleared");
+        } otherwise {
+            broadcast("Arcadia — cleared");
+        }
+    }
+
+    // Final broadcast
+    broadcast("=== RAPTURE SEQUENCE COMPLETE ===");
+    broadcast(lives);
+}

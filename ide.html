@@ -3,190 +3,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pingüino IDE — Compilador de Videojuegos</title>
+  <title>BioShock Lang IDE — Compilador Ryan Industries</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
-    /* ══════════════════════════════════════════
-       RESET & BASE
-    ══════════════════════════════════════════ */
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
     :root {
-      --bg:         #060d1a;
-      --bg2:        #0a1628;
-      --bg3:        #0e1e35;
-      --border:     #1a3a6a44;
-      --border2:    #1e4a88;
-      --accent:     #00c8ff;
-      --accent2:    #0088cc;
-      --accent-dim: #00c8ff22;
-      --green:      #00e676;
-      --green-dim:  #00e67622;
-      --red:        #ff4444;
-      --red-dim:    #ff444422;
-      --yellow:     #ffcc00;
-      --text:       #cce0f5;
-      --text-dim:   #5a7a9a;
-      --kw-color:   #00c8ff;
-      --type-color: #b8ff82;
-      --str-color:  #ffcc66;
-      --num-color:  #ff9966;
-      --cmt-color:  #4a7a5a;
-      --glow:       0 0 20px #00c8ff44, 0 0 40px #00c8ff22;
+      --bg:          #0a0704;
+      --bg2:         #110d08;
+      --bg3:         #1a1208;
+      --border:      #4a3510;
+      --border2:     #7a5a18;
+      --gold:        #c8960a;
+      --gold2:       #f0c030;
+      --gold-dim:    #c8960a22;
+      --teal:        #00b8a0;
+      --teal-dim:    #00b8a022;
+      --red:         #cc2200;
+      --red2:        #ff4422;
+      --red-dim:     #cc220022;
+      --cream:       #e8d8a8;
+      --cream-dim:   #e8d8a855;
+      --rust:        #8b3a00;
+      --rust2:       #c85a00;
+      --text:        #d4b878;
+      --text-dim:    #6a5030;
+      --kw-color:    #f0c030;
+      --type-color:  #00e8c0;
+      --str-color:   #e88040;
+      --num-color:   #c0e040;
+      --cmt-color:   #505840;
+      --glow-gold:   0 0 20px #c8960a44, 0 0 40px #c8960a22;
+      --glow-teal:   0 0 20px #00b8a044;
+      --scanline: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    }
+
+    html, body {
+      height: 100%;
+      max-height: 100vh;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Rajdhani', sans-serif;
-      min-height: 100vh;
+      font-family: 'Crimson Text', serif;
+      height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      background-image:
+        var(--scanline),
+        radial-gradient(ellipse at 20% 0%, #1a0e0022 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, #0a180e22 0%, transparent 50%);
     }
 
-    /* ══════════════════════════════════════════
-       HEADER
-    ══════════════════════════════════════════ */
+    /* ══════════════════ ART DECO CORNERS ══════════════════ */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      width: 120px; height: 120px;
+      border: 2px solid var(--gold);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 999;
+    }
+    body::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+    body::after  { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+    /* ══════════════════ HEADER ══════════════════ */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 24px;
-      background: linear-gradient(90deg, #030810 0%, #0a1628 50%, #030810 100%);
-      border-bottom: 1px solid var(--border2);
-      box-shadow: 0 2px 20px #00c8ff18;
+      padding: 10px 28px;
+      background: linear-gradient(90deg, #0a0704 0%, #1a1005 30%, #221505 50%, #1a1005 70%, #0a0704 100%);
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 2px 30px #c8960a20, inset 0 -1px 0 #7a5a18;
       flex-shrink: 0;
+      position: relative;
     }
 
-    .header-logo {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+    header::after {
+      content: '◆  RYAN INDUSTRIES NETWORK  ◆';
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cinzel', serif;
+      font-size: 0.55rem;
+      letter-spacing: 4px;
+      color: var(--border2);
+      white-space: nowrap;
+      background: var(--bg);
+      padding: 2px 12px;
     }
 
-    .header-logo .penguin { font-size: 2rem; }
+    .header-logo { display: flex; align-items: center; gap: 16px; }
+
+    .logo-emblem {
+      width: 44px; height: 44px;
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #1a1005, #0a0704);
+      box-shadow: var(--glow-gold);
+      position: relative;
+    }
+    .logo-emblem::before, .logo-emblem::after {
+      content: '';
+      position: absolute;
+      width: 6px; height: 6px;
+      border: 1px solid var(--gold);
+    }
+    .logo-emblem::before { top: -3px; left: -3px; }
+    .logo-emblem::after  { bottom: -3px; right: -3px; }
 
     .header-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.4rem;
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
       font-weight: 900;
-      letter-spacing: 4px;
-      color: var(--accent);
-      text-shadow: var(--glow);
+      letter-spacing: 5px;
+      color: var(--gold2);
+      text-shadow: var(--glow-gold);
     }
-
-    .header-title span { color: #fff; }
+    .header-title span { color: var(--teal); }
 
     .header-sub {
-      font-size: 0.72rem;
+      font-family: 'Crimson Text', serif;
+      font-size: 0.75rem;
       color: var(--text-dim);
       letter-spacing: 3px;
-      text-transform: uppercase;
+      font-style: italic;
       margin-top: 2px;
     }
 
     .header-actions { display: flex; gap: 10px; align-items: center; }
 
-    /* ══════════════════════════════════════════
-       BOTONES
-    ══════════════════════════════════════════ */
+    /* ══════════════════ BOTONES ══════════════════ */
     .btn {
-      padding: 8px 20px;
-      border: none;
-      border-radius: 3px;
+      padding: 8px 22px;
+      border: 1px solid var(--border2);
       cursor: pointer;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.7rem;
-      letter-spacing: 2px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 3px;
       font-weight: 700;
       transition: all 0.25s;
       text-transform: uppercase;
+      position: relative;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
     }
 
     .btn-compile {
-      background: linear-gradient(135deg, #006699, #004477);
-      color: var(--accent);
-      border: 1px solid var(--accent2);
-      box-shadow: 0 0 15px #00c8ff33;
+      background: linear-gradient(135deg, #7a5a18, #4a3510);
+      color: var(--gold2);
+      border: 1px solid var(--gold);
+      box-shadow: var(--glow-gold);
     }
     .btn-compile:hover {
-      box-shadow: 0 0 30px #00c8ff66;
+      background: linear-gradient(135deg, #c8960a, #7a5a18);
+      box-shadow: 0 0 30px #c8960a66;
       transform: translateY(-1px);
-      background: linear-gradient(135deg, #0088cc, #005588);
     }
 
     .btn-clear {
       background: transparent;
       color: var(--text-dim);
-      border: 1px solid var(--border2);
+      border: 1px solid var(--border);
     }
-    .btn-clear:hover { color: var(--red); border-color: var(--red); }
+    .btn-clear:hover { color: var(--red2); border-color: var(--red2); }
 
-    /* ══════════════════════════════════════════
-       BARRA DE EJEMPLOS
-    ══════════════════════════════════════════ */
+    .btn-hack {
+      background: linear-gradient(135deg, #003a30, #001a18);
+      color: var(--teal);
+      border: 1px solid var(--teal);
+      box-shadow: var(--glow-teal);
+    }
+    .btn-hack:hover {
+      background: linear-gradient(135deg, #00b8a0, #006050);
+      color: #000;
+      box-shadow: 0 0 30px #00b8a066;
+    }
+
+    /* ══════════════════ EXAMPLES BAR ══════════════════ */
     .examples-bar {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 16px;
+      padding: 8px 20px;
       background: var(--bg2);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
       flex-wrap: wrap;
+      margin-top: 10px;
     }
 
     .ex-label {
-      font-size: 0.68rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
       color: var(--text-dim);
       letter-spacing: 2px;
       text-transform: uppercase;
       margin-right: 4px;
     }
-
     .ex-sep { color: var(--border2); margin: 0 6px; }
 
     .btn-ex {
       padding: 4px 12px;
       background: transparent;
       border: 1px solid var(--border2);
-      border-radius: 2px;
-      color: var(--accent);
+      color: var(--gold);
       font-family: 'Share Tech Mono', monospace;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       cursor: pointer;
       transition: all 0.2s;
+      clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
     }
-    .btn-ex:hover { background: var(--accent-dim); border-color: var(--accent); }
+    .btn-ex:hover { background: var(--gold-dim); border-color: var(--gold); }
 
-    .btn-ex-err {
-      border-color: #ff444455;
-      color: var(--red);
-    }
-    .btn-ex-err:hover { background: var(--red-dim); border-color: var(--red); }
+    .btn-ex-err { border-color: #7a220044; color: var(--red2); }
+    .btn-ex-err:hover { background: var(--red-dim); border-color: var(--red2); }
 
-    /* ══════════════════════════════════════════
-       WORKSPACE — 3 COLUMNAS
-    ══════════════════════════════════════════ */
+    /* ══════════════════ WORKSPACE ══════════════════ */
     .workspace {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr;
-      gap: 0;
       flex: 1;
+      min-height: 0; /* critical: lets flex child shrink below content size */
       overflow: hidden;
     }
 
-    /* ══════════════════════════════════════════
-       PANEL EDITOR (izquierda)
-    ══════════════════════════════════════════ */
+    /* ══════════════════ EDITOR PANEL ══════════════════ */
     .editor-panel {
       display: flex;
       flex-direction: column;
-      border-right: 1px solid var(--border2);
+      border-right: 2px solid var(--border2);
       background: var(--bg);
+      min-height: 0;
+      overflow: hidden;
     }
 
     .panel-header {
@@ -199,24 +254,22 @@
     }
 
     .panel-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.65rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
       letter-spacing: 3px;
       color: var(--text-dim);
       text-transform: uppercase;
     }
 
     .panel-badge {
-      font-size: 0.65rem;
-      padding: 2px 8px;
-      background: var(--accent-dim);
-      border: 1px solid var(--accent2);
-      border-radius: 2px;
-      color: var(--accent);
+      font-size: 0.62rem;
+      padding: 2px 10px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border2);
+      color: var(--gold);
       font-family: 'Share Tech Mono', monospace;
     }
 
-    /* Editor con resaltado de sintaxis */
     .editor-wrap {
       flex: 1;
       display: flex;
@@ -232,14 +285,13 @@
       border-right: 1px solid var(--border);
       color: var(--text-dim);
       font-family: 'Share Tech Mono', monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.6;
       user-select: none;
       overflow: hidden;
       min-width: 48px;
       text-align: right;
     }
-
     .line-numbers span { display: block; }
 
     .editor-container {
@@ -251,9 +303,9 @@
     #highlighted-layer {
       position: absolute;
       inset: 0;
-      padding: 14px 14px;
+      padding: 14px;
       font-family: 'Share Tech Mono', monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.6;
       white-space: pre-wrap;
       word-wrap: break-word;
@@ -261,51 +313,42 @@
       overflow: auto;
       color: transparent;
     }
-
-    #highlighted-layer code {
-      font-family: inherit;
-      font-size: inherit;
-      line-height: inherit;
-    }
+    #highlighted-layer code { font-family: inherit; font-size: inherit; line-height: inherit; }
 
     #editor {
       position: absolute;
       inset: 0;
-      padding: 14px 14px;
+      padding: 14px;
       background: transparent;
       border: none;
       resize: none;
       outline: none;
       font-family: 'Share Tech Mono', monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.6;
-      color: var(--text);
-      caret-color: var(--accent);
+      color: var(--cream);
+      caret-color: var(--gold2);
       white-space: pre-wrap;
       word-wrap: break-word;
       overflow: auto;
       tab-size: 4;
     }
 
-    /* Colores de sintaxis */
     .hl-kw   { color: var(--kw-color); font-weight: bold; }
     .hl-type { color: var(--type-color); }
     .hl-str  { color: var(--str-color); }
     .hl-num  { color: var(--num-color); }
     .hl-cmt  { color: var(--cmt-color); font-style: italic; }
 
-    /* ══════════════════════════════════════════
-       PANEL RESULTADOS (derecha)
-    ══════════════════════════════════════════ */
+    /* ══════════════════ RESULTS PANEL ══════════════════ */
     .results-panel {
       display: flex;
       flex-direction: column;
       background: var(--bg);
       overflow: hidden;
-      position: relative;
+      min-height: 0;
     }
 
-    /* Pestañas */
     .tabs-row {
       display: flex;
       background: var(--bg2);
@@ -316,8 +359,8 @@
     .tab {
       padding: 10px 18px;
       cursor: pointer;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.62rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
       letter-spacing: 2px;
       color: var(--text-dim);
       border-bottom: 2px solid transparent;
@@ -328,27 +371,22 @@
       gap: 6px;
     }
     .tab:hover { color: var(--text); }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab.active { color: var(--gold2); border-bottom-color: var(--gold); }
 
     .tab-count {
       background: var(--bg3);
       border-radius: 10px;
       padding: 1px 7px;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-family: 'Share Tech Mono', monospace;
     }
-    .tab.active .tab-count { background: var(--accent-dim); color: var(--accent); }
+    .tab.active .tab-count { background: var(--gold-dim); color: var(--gold2); }
 
-    /* Cuerpo de resultados */
     .results-body {
       flex: 1;
-      overflow: hidden;          /* el scroll lo maneja cada pane */
+      overflow: hidden;
       position: relative;
     }
-
-    .results-body::-webkit-scrollbar { width: 5px; }
-    .results-body::-webkit-scrollbar-track { background: var(--bg2); }
-    .results-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
 
     .tab-pane {
       display: none;
@@ -356,108 +394,75 @@
       inset: 0;
       overflow: auto;
       padding: 14px;
-      box-sizing: border-box;
     }
     .tab-pane.active { display: block; }
 
-    /* Árbol: ocupa todo el espacio disponible en columna */
     #pane-arbol { padding: 0 !important; }
     #pane-arbol.active { display: flex !important; flex-direction: column; }
 
-    /* Canvas wrap con doble scrollbar */
     #arbol-canvas-wrap {
       flex: 1;
-      overflow: auto !important;
-      overflow-x: auto !important;
-      overflow-y: auto !important;
+      overflow: auto;
       cursor: grab;
     }
-    #arbol-canvas-wrap::-webkit-scrollbar       { width: 10px; height: 10px; }
-    #arbol-canvas-wrap::-webkit-scrollbar-track { background: #0a1628; }
-    #arbol-canvas-wrap::-webkit-scrollbar-thumb { background: #1e4a88; border-radius: 5px; }
-    #arbol-canvas-wrap::-webkit-scrollbar-corner { background: #0a1628; }
+    #arbol-canvas-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+    #arbol-canvas-wrap::-webkit-scrollbar-track { background: var(--bg2); }
+    #arbol-canvas-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
     #arbol-canvas-wrap:active { cursor: grabbing; }
 
-    /* arbol-inner ocupa todo el pane */
     #arbol-inner { width: 100%; height: 100%; }
 
     .empty-msg {
       color: var(--text-dim);
-      font-size: 0.85rem;
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: 0.9rem;
       text-align: center;
       padding: 40px 20px;
       display: block;
     }
 
-    /* Tablas de resultados */
     .res-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
-
     .res-table th {
       background: var(--bg3);
       color: var(--text-dim);
       padding: 8px 10px;
       text-align: left;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.6rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
       letter-spacing: 2px;
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 1;
+      position: sticky; top: 0; z-index: 1;
     }
-
     .res-table td {
       padding: 7px 10px;
-      border-bottom: 1px solid #ffffff06;
+      border-bottom: 1px solid #ffffff05;
       font-family: 'Share Tech Mono', monospace;
       color: var(--text);
     }
+    .res-table tr:hover td { background: var(--gold-dim); }
 
-    .res-table tr:hover td { background: var(--accent-dim); }
-
-    .td-tipo { color: var(--accent); }
+    .td-tipo { color: var(--gold); }
     .td-val  { color: var(--str-color); }
     .td-num  { color: var(--text-dim); }
 
-    /* Badges */
     .badge {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 2px;
-      font-size: 0.65rem;
-      font-family: 'Orbitron', sans-serif;
+      font-size: 0.62rem;
+      font-family: 'Cinzel', serif;
       letter-spacing: 1px;
+      clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
     }
-    .badge-lex  { background:#2a0a0a; color:var(--red);    border:1px solid #ff444433; }
-    .badge-sint { background:#1a0a2a; color:#cc66ff;        border:1px solid #cc66ff33; }
-    .badge-ok   { background:var(--green-dim); color:var(--green); border:1px solid #00e67633; }
+    .badge-lex  { background:#2a0800; color:var(--red2);  border:1px solid #cc220033; }
+    .badge-sint { background:#1a0a00; color:#ffaa44;       border:1px solid #ffaa4433; }
+    .badge-ok   { background:#001a10; color:var(--teal);   border:1px solid #00b8a033; }
 
-    /* Árbol AST */
-    .ast-tree {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.78rem;
-      line-height: 1.7;
-      white-space: pre;
-      color: var(--text);
-    }
-
-    .ast-mundo    { color: var(--accent); font-weight: bold; }
-    .ast-decl     { color: var(--type-color); }
-    .ast-ctrl     { color: #ff9966; }
-    .ast-literal  { color: var(--str-color); }
-    .ast-id       { color: var(--text); }
-    .ast-op       { color: #cc88ff; }
-    .ast-fn       { color: #66ffcc; }
-    .ast-io       { color: var(--yellow); }
-    .ast-branch   { color: var(--text-dim); }
-
-    /* ══════════════════════════════════════════
-       STATUS BAR
-    ══════════════════════════════════════════ */
+    /* ══════════════════ STATUS BAR ══════════════════ */
     .status-bar {
       display: flex;
       align-items: center;
@@ -465,45 +470,309 @@
       padding: 5px 18px;
       background: var(--bg2);
       border-top: 1px solid var(--border);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-dim);
       letter-spacing: 1px;
       flex-shrink: 0;
+      font-family: 'Share Tech Mono', monospace;
     }
 
-    .status-ok  { color: var(--green); }
-    .status-err { color: var(--red); }
+    .status-ok  { color: var(--teal); }
+    .status-err { color: var(--red2); }
 
-    #status-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    #status-indicator { display: inline-flex; align-items: center; gap: 6px; }
 
-    .dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--text-dim);
-      display: inline-block;
-    }
-    .dot-ok  { background: var(--green); box-shadow: 0 0 6px var(--green); }
-    .dot-err { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); display: inline-block; }
+    .dot-ok  { background: var(--teal); box-shadow: 0 0 6px var(--teal); }
+    .dot-err { background: var(--red2); box-shadow: 0 0 6px var(--red2); }
 
-    /* ══════════════════════════════════════════
-       ANIMACIÓN DE COMPILACIÓN
-    ══════════════════════════════════════════ */
-    @keyframes pulse {
-      0%,100% { opacity:1; }
-      50%      { opacity:0.4; }
-    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
     .compiling { animation: pulse 0.8s infinite; }
 
-    /* ══════════════════════════════════════════
-       SCROLLBAR GLOBAL
-    ══════════════════════════════════════════ */
-    ::-webkit-scrollbar       { width:6px; height:6px; }
+    ::-webkit-scrollbar { width:6px; height:6px; }
     ::-webkit-scrollbar-track { background: var(--bg2); }
     ::-webkit-scrollbar-thumb { background: var(--border2); border-radius:3px; }
+
+    /* ══════════════════ HACK MINIGAME MODAL ══════════════════ */
+    #hack-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      backdrop-filter: blur(4px);
+    }
+    #hack-overlay.active { display: flex; }
+
+    .hack-panel {
+      background: linear-gradient(160deg, #0a0f08, #050a04);
+      border: 2px solid var(--teal);
+      box-shadow: 0 0 60px #00b8a040, inset 0 0 40px #00b8a008;
+      padding: 30px;
+      width: 480px;
+      position: relative;
+    }
+
+    .hack-panel::before, .hack-panel::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      border: 1px solid var(--teal);
+    }
+    .hack-panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+    .hack-panel::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+    .hack-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      letter-spacing: 5px;
+      color: var(--teal);
+      text-align: center;
+      margin-bottom: 4px;
+      text-shadow: var(--glow-teal);
+    }
+
+    .hack-subtitle {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    /* Pipe grid */
+    .pipe-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 18px;
+      background: #020804;
+      padding: 12px;
+      border: 1px solid #00b8a030;
+    }
+
+    .pipe-cell {
+      width: 64px;
+      height: 64px;
+      background: #080e06;
+      border: 1px solid #1a3010;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.15s;
+      overflow: hidden;
+    }
+    .pipe-cell:hover { background: #0f1a0a; border-color: #00b8a080; }
+    .pipe-cell.start { border-color: var(--teal); background: #001a10; }
+    .pipe-cell.end   { border-color: var(--gold); background: #1a1000; }
+    .pipe-cell.flow  { background: #001a10 !important; border-color: var(--teal) !important; }
+    .pipe-cell.blocked {
+      background: #1a0500;
+      border-color: var(--red2);
+      animation: spark 0.3s ease;
+    }
+
+    @keyframes spark {
+      0% { box-shadow: 0 0 20px #cc2200; }
+      100% { box-shadow: none; }
+    }
+
+    canvas.pipe-canvas {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0; left: 0;
+    }
+
+    /* Meter bar — like BioShock's pipe hack display */
+    .hack-meter-wrap {
+      background: #040804;
+      border: 1px solid #00b8a040;
+      padding: 8px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .hack-meter-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.55rem;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .hack-meter-bar {
+      height: 16px;
+      background: #0a1008;
+      border: 1px solid #1a3010;
+      position: relative;
+      overflow: hidden;
+    }
+    .hack-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), #80ffee);
+      transition: width 0.1s;
+      box-shadow: 0 0 10px var(--teal);
+    }
+    .hack-meter-cursor {
+      position: absolute;
+      top: -2px;
+      width: 4px;
+      height: calc(100% + 4px);
+      background: #fff;
+      box-shadow: 0 0 8px #fff;
+      animation: slideCursor 2.2s linear infinite;
+    }
+    @keyframes slideCursor {
+      0%   { left: 0%; }
+      100% { left: 99%; }
+    }
+
+    .hack-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .hack-btn {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      padding: 8px 22px;
+      border: 1px solid;
+      cursor: pointer;
+      clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+      transition: all 0.2s;
+    }
+    .hack-btn-ok {
+      background: linear-gradient(135deg, #003020, #001510);
+      color: var(--teal);
+      border-color: var(--teal);
+    }
+    .hack-btn-ok:hover { background: var(--teal); color: #000; }
+    .hack-btn-abort {
+      background: linear-gradient(135deg, #200500, #100200);
+      color: var(--red2);
+      border-color: var(--red2);
+    }
+    .hack-btn-abort:hover { background: var(--red2); color: #000; }
+    .hack-btn-buyout {
+      background: linear-gradient(135deg, #1a1000, #0a0800);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+    .hack-btn-buyout:hover { background: var(--gold2); color: #000; }
+
+    .hack-status {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--teal);
+      text-align: center;
+      margin-bottom: 12px;
+      min-height: 1.2em;
+    }
+
+    .hack-result {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      letter-spacing: 4px;
+      text-align: center;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .hack-result.success { color: var(--teal); text-shadow: var(--glow-teal); }
+    .hack-result.fail    { color: var(--red2); }
+
+    /* ══ SHOCK DESIGN EXTRAS ══════════════════════════════ */
+
+    /* Neon flicker on main title */
+    @keyframes neonFlicker {
+      0%,19%,21%,23%,25%,54%,56%,100% {
+        text-shadow: 0 0 4px #f0c030, 0 0 12px #c8960a, 0 0 30px #c8960a55;
+      }
+      20%,24%,55% {
+        text-shadow: none;
+        opacity: 0.85;
+      }
+    }
+    .header-title { animation: neonFlicker 8s infinite; }
+
+    /* Electric sparks on compile button */
+    @keyframes electricPulse {
+      0%,100% { box-shadow: 0 0 8px #c8960a55, inset 0 0 4px #c8960a22; }
+      50%      { box-shadow: 0 0 20px #c8960a99, 0 0 40px #c8960a44, inset 0 0 8px #c8960a44; }
+    }
+    .btn-compile { animation: electricPulse 2.5s ease-in-out infinite; }
+
+    /* Water caustic shimmer on header */
+    @keyframes caustic {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    header {
+      background-size: 200% 200%;
+      animation: caustic 12s ease infinite;
+    }
+
+    /* Active tab gold underline glow */
+    .tab.active {
+      text-shadow: 0 0 8px #c8960a88;
+    }
+
+    /* Table rows — subtle shimmer on hover */
+    .res-table tr:hover td {
+      transition: background 0.15s;
+    }
+
+    /* Teal glow on hack panel border */
+    .hack-panel {
+      animation: hackPanelGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes hackPanelGlow {
+      from { box-shadow: 0 0 30px #00b8a020, inset 0 0 20px #00b8a005; }
+      to   { box-shadow: 0 0 60px #00b8a050, inset 0 0 40px #00b8a015; }
+    }
+
+    /* Art-deco divider line under examples bar */
+    .examples-bar::after {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border2), transparent);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+    .examples-bar { position: relative; }
+
+    /* Pipe cells — teal glow on hover */
+    .pipe-cell:hover {
+      box-shadow: 0 0 10px #00b8a040;
+    }
+
+    /* Status bar text — monospace for numbers */
+    .status-bar strong { color: var(--gold2); }
+
+    /* Gold cursor blink in editor */
+    #editor { caret-color: #f0c030; }
+
+    /* Subtle vignette overlay on the whole page */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.55) 100%);
+      pointer-events: none;
+      z-index: 9998;
+    }
   </style>
 </head>
 <body>
@@ -511,42 +780,45 @@
 <!-- ══════════════ HEADER ══════════════ -->
 <header>
   <div class="header-logo">
-    <span class="penguin">🐧</span>
+    <div class="logo-emblem">🌊</div>
     <div>
-      <div class="header-title">PINGÜINO <span>IDE</span></div>
-      <div class="header-sub">Lenguaje para Videojuegos · Compiladores 2026 · UMG Jutiapa</div>
+      <div class="header-title">BIOSHOCK <span>LANG</span></div>
+      <div class="header-sub">Compilador Ryan Industries · Rapture · Compiladores 2026 · UMG Jutiapa</div>
     </div>
   </div>
   <div class="header-actions">
-    <button class="btn btn-clear" onclick="limpiarEditor()">🗑 Limpiar</button>
+    <button class="btn btn-hack" onclick="abrirHack()">⚙ HACKEAR</button>
+    <button class="btn btn-clear" onclick="limpiarEditor()">✕ Limpiar</button>
     <button class="btn btn-compile" id="btn-compile" onclick="compilar()">▶ COMPILAR</button>
   </div>
 </header>
 
-<!-- ══════════════ BARRA EJEMPLOS ══════════════ -->
+<!-- ══════════════ EXAMPLES BAR ══════════════ -->
 <div class="examples-bar">
   <span class="ex-label">Válidos:</span>
-  <button class="btn-ex" onclick="cargarEjemplo('v1')">PINGU-1</button>
-  <button class="btn-ex" onclick="cargarEjemplo('v2')">PINGU-2</button>
-  <button class="btn-ex" onclick="cargarEjemplo('v3')">PINGU-3</button>
-  <button class="btn-ex" onclick="cargarEjemplo('v4')">PINGU-4</button>
-  <button class="btn-ex" onclick="cargarEjemplo('v5')">PINGU-5</button>
-  <span class="ex-sep">|</span>
-  <span class="ex-label">Errores:</span>
-  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e1')">ERROR-1</button>
-  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e2')">ERROR-2</button>
-  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e3')">ERROR-3</button>
-  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e4')">ERROR-4</button>
-  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e5')">ERROR-5</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v1')">RAPTURE-1</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v2')">RAPTURE-2</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v3')">RAPTURE-3</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v4')">RAPTURE-4</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v5')">RAPTURE-5</button>
+  <button class="btn-ex" onclick="cargarEjemplo('v6')">RAPTURE-6</button>
+  <span class="ex-sep">◆</span>
+  <span class="ex-sep">◆</span>
+  <span class="ex-label">Splicers:</span>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e1')">BREACH-1</button>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e2')">BREACH-2</button>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e3')">BREACH-3</button>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e4')">BREACH-4</button>
+  <button class="btn-ex btn-ex-err" onclick="cargarEjemplo('e5')">BREACH-5</button>
 </div>
 
 <!-- ══════════════ WORKSPACE ══════════════ -->
 <div class="workspace">
 
-  <!-- PANEL EDITOR -->
+  <!-- EDITOR PANEL -->
   <div class="editor-panel">
     <div class="panel-header">
-      <span class="panel-title">📝 Editor de Código Pingüino</span>
+      <span class="panel-title">📻 BioShock Lang — Código Fuente</span>
       <span class="panel-badge" id="badge-lines">1 línea</span>
     </div>
     <div class="editor-wrap">
@@ -554,60 +826,56 @@
       <div class="editor-container">
         <pre id="highlighted-layer" aria-hidden="true"><code></code></pre>
         <textarea id="editor" spellcheck="false"
-          placeholder="// Escribe tu código Pingüino aquí...
+          placeholder="// Escribe tu código BioShock Lang aquí...
 // Ejemplo rápido:
-mundo MiJuego {
-    entero vidas = 3;
-    mostrar(&quot;¡Bienvenido!&quot;);
+rapture BienvenidoARapture {
+    integer adam = 100;
+    broadcast(&quot;¿Acaso no merece el hombre el sudor de su frente?&quot;);
 }"></textarea>
       </div>
     </div>
   </div>
 
-  <!-- PANEL RESULTADOS -->
+  <!-- RESULTS PANEL -->
   <div class="results-panel">
     <div class="tabs-row">
       <div class="tab active" data-tab="tokens" onclick="showTab('tokens', this)">
-        🎯 Tokens <span class="tab-count" id="cnt-tokens">0</span>
+        ⚙ Tokens <span class="tab-count" id="cnt-tokens">0</span>
       </div>
       <div class="tab" data-tab="simbolos" onclick="showTab('simbolos', this)">
-        📋 Símbolos <span class="tab-count" id="cnt-simbolos">0</span>
+        📋 Registros <span class="tab-count" id="cnt-simbolos">0</span>
       </div>
       <div class="tab" data-tab="errores" onclick="showTab('errores', this)">
-        ⚠️ Errores <span class="tab-count" id="cnt-errores">0</span>
+        ⚠ Brechas <span class="tab-count" id="cnt-errores">0</span>
       </div>
       <div class="tab" data-tab="arbol" onclick="showTab('arbol', this)">
-        🌳 Árbol
+        🌊 Árbol
       </div>
     </div>
 
     <div class="results-body">
-      <!-- TOKENS -->
       <div class="tab-pane active" id="pane-tokens">
-        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
+        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código BioShock Lang</span>
       </div>
-      <!-- SÍMBOLOS -->
       <div class="tab-pane" id="pane-simbolos">
-        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
+        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código BioShock Lang</span>
       </div>
-      <!-- ERRORES -->
       <div class="tab-pane" id="pane-errores">
-        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>
+        <span class="empty-msg">▶ Presiona COMPILAR para analizar tu código BioShock Lang</span>
       </div>
-      <!-- ÁRBOL -->
       <div class="tab-pane" id="pane-arbol">
-        <div id="arbol-empty-msg" style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-dim);font-size:0.85rem;">
-          ▶ Presiona COMPILAR para analizar tu código
+        <div id="arbol-empty-msg" style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-dim);font-family:'Crimson Text',serif;font-style:italic;font-size:0.9rem;">
+          ▶ Presiona COMPILAR para analizar tu código BioShock Lang
         </div>
         <div id="arbol-inner" style="display:none;flex-direction:column;height:100%;">
-          <div id="arbol-canvas-wrap" style="flex:1;overflow:auto;background:#060d1a;cursor:grab;">
+          <div id="arbol-canvas-wrap" style="flex:1;overflow:auto;background:#0a0704;cursor:grab;">
             <canvas id="arbol-canvas" style="display:block;"></canvas>
           </div>
-          <div style="padding:8px 14px;background:#0a1628;border-top:1px solid #1a3a6a44;flex-shrink:0;">
-            <button onclick="descargarArbol()" style="background:linear-gradient(135deg,#c8a200,#a07800);color:#000;border:none;border-radius:3px;padding:6px 18px;font-family:'Share Tech Mono',monospace;font-size:0.72rem;cursor:pointer;letter-spacing:1px;">
-              ⬇ Descargar imagen PNG
+          <div style="padding:8px 14px;background:#110d08;border-top:1px solid #4a3510;flex-shrink:0;">
+            <button onclick="descargarArbol()" style="background:linear-gradient(135deg,#7a5a18,#4a3510);color:var(--gold2);border:1px solid var(--gold);padding:6px 18px;font-family:'Cinzel',serif;font-size:0.62rem;cursor:pointer;letter-spacing:2px;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);">
+              ⬇ Descargar PNG
             </button>
-            <span style="color:var(--text-dim);font-size:0.68rem;margin-left:12px;">Usa la barra de desplazamiento para explorar el árbol</span>
+            <span style="color:var(--text-dim);font-size:0.68rem;margin-left:12px;font-family:'Crimson Text',serif;font-style:italic;">Arrastra para explorar el árbol de derivación</span>
           </div>
         </div>
       </div>
@@ -618,171 +886,202 @@ mundo MiJuego {
 
 <!-- ══════════════ STATUS BAR ══════════════ -->
 <div class="status-bar">
-  <span id="status-indicator"><span class="dot" id="dot"></span><span id="status-text">Listo</span></span>
+  <span id="status-indicator"><span class="dot" id="dot"></span><span id="status-text">Ready — Welcome to Rapture</span></span>
   <span>Tokens: <strong id="sb-tokens">—</strong></span>
-  <span>Símbolos: <strong id="sb-simbolos">—</strong></span>
-  <span>Errores: <strong id="sb-errores">—</strong></span>
-  <span style="color:#3a5a7a">Pingüino v1.0 · Python · UTF-8 · UMG Jutiapa 2026</span>
+  <span>Registros: <strong id="sb-simbolos">—</strong></span>
+  <span>Brechas: <strong id="sb-errores">—</strong></span>
+  <span style="color:#4a3510">BioShock Lang v1.0 · Python · Ryan Industries · UMG Jutiapa 2026</span>
+</div>
+
+<!-- ══════════════ HACK MINIGAME MODAL ══════════════ -->
+<div id="hack-overlay">
+  <div class="hack-panel">
+    <div class="hack-title">⚙  SECURITY HACK  ⚙</div>
+    <div class="hack-subtitle">"Conecta las tuberías antes de que el cursor llegue al final"</div>
+
+    <div class="hack-meter-wrap">
+      <div class="hack-meter-label">◆  TEMPORIZADOR DE SEGURIDAD  ◆</div>
+      <div class="hack-meter-bar">
+        <div class="hack-meter-fill" id="hack-meter-fill"></div>
+        <div class="hack-meter-cursor" id="hack-cursor"></div>
+      </div>
+    </div>
+
+    <div class="hack-status" id="hack-status">Rota las tuberías para conectar el flujo de INICIO a FIN</div>
+
+    <div class="pipe-grid" id="pipe-grid"></div>
+
+    <div class="hack-result" id="hack-result"></div>
+
+    <div class="hack-actions">
+      <button class="hack-btn hack-btn-ok"     onclick="checkHack()">✔ HACKEAR</button>
+      <button class="hack-btn hack-btn-buyout"  onclick="buyoutHack()">◈ COMPRAR (20 ADAM)</button>
+      <button class="hack-btn hack-btn-abort"   onclick="cerrarHack()">✕ ABORTAR</button>
+    </div>
+  </div>
 </div>
 
 <script>
 // ══════════════════════════════════════════════════════
-//  PALABRAS RESERVADAS (para resaltado)
+//  KEYWORDS (for syntax highlighting)
 // ══════════════════════════════════════════════════════
-const KEYWORDS = ['si','sino','mientras','para','romper','continuar',
-  'retornar','mundo','escena','mostrar','leer','nulo','verdad','falso',
-  'jugador','objeto','evento'];
-const TYPES = ['entero','decimal','texto','bandera','vacio'];
+const KEYWORDS = ['splice','otherwise','harvest','inject','escape','proceed',
+  'return','rapture','plasmid','broadcast','listen','null','active','inert',
+  'citizen','splicer','event'];
+const TYPES = ['integer','decimal','string','flag','void'];
 
 // ══════════════════════════════════════════════════════
-//  EJEMPLOS PRECARGADOS
+//  EXAMPLES
 // ══════════════════════════════════════════════════════
 const EJEMPLOS = {
-  v1: `// PINGU-1: Sistema de Vidas
-mundo SistemaVidas {
-    entero vidas = 3;
-    entero puntos = 0;
-    bandera jugando = verdad;
-    texto nombreJugador = "Pingüino";
+  v1: `// RAPTURE-1: ADAM Registry
+rapture RaptureVault {
+    integer adam    = 100;
+    integer eve     = 50;
+    flag    alive   = active;
+    string  subject = "Subject Delta";
 
-    mostrar("=== PINGÜINO RPG ===");
-    mostrar(nombreJugador);
-    mostrar(vidas);
+    broadcast("=== RYAN INDUSTRIES REGISTRY ===");
+    broadcast(subject);
+    broadcast(adam);
 }`,
 
-  v2: `// PINGU-2: Condicional Si/Sino
-mundo VerificadorNivel {
-    entero nivel = 5;
-    entero experiencia = 1200;
+  v2: `// RAPTURE-2: Splice Conditional
+rapture SplicerCheck {
+    integer adam  = 75;
+    integer threat = 3;
 
-    si (experiencia >= 1000) {
-        mostrar("Nivel avanzado desbloqueado");
-        nivel = nivel + 1;
-    } sino {
-        mostrar("Necesitas mas experiencia");
+    splice (adam >= 50) {
+        broadcast("ADAM levels nominal — plasmid ready");
+        threat = threat - 1;
+    } otherwise {
+        broadcast("ADAM critical — seek a Little Sister");
     }
 
-    mostrar(nivel);
+    broadcast(threat);
 }`,
 
-  v3: `// PINGU-3: Bucle Mientras (Game Loop)
-mundo BucleDeJuego {
-    entero ronda = 1;
-    entero maxRondas = 5;
+  v3: `// RAPTURE-3: Harvest Loop (Game Loop)
+rapture HarvestLoop {
+    integer sisters  = 4;
+    integer collected = 0;
 
-    mostrar("Iniciando juego...");
+    broadcast("Beginning harvest sequence...");
 
-    mientras (ronda <= maxRondas) {
-        mostrar(ronda);
-        ronda = ronda + 1;
+    harvest (sisters > 0) {
+        broadcast(sisters);
+        collected = collected + 80;
+        sisters = sisters - 1;
     }
 
-    mostrar("Juego finalizado");
+    broadcast("Total ADAM collected:");
+    broadcast(collected);
 }`,
 
-  v4: `// PINGU-4: Escena con Retorno
-mundo CalculadoraDanio {
-    escena calcDamage(entero base) -> entero {
-        entero resultado = base * 2;
-        retornar resultado;
+  v4: `// RAPTURE-4: Plasmid Definition
+rapture PlasmidLab {
+    plasmid calcDamage(integer base) -> integer {
+        integer amplified = base * 3;
+        return amplified;
     }
 
-    entero danio = 0;
-    bandera critico = falso;
-    mostrar("Sistema de danio listo");
+    integer power  = 0;
+    flag    active = inert;
+    broadcast("Plasmid chamber initialized");
 }`,
 
-  v5: `// PINGU-5: Programa Completo
-mundo AventuraPinguino {
-    entero vidas = 3;
-    entero puntos = 0;
-    entero nivel = 1;
-    texto nombreJugador = "Heroe";
-    bandera juegoActivo = verdad;
+  v5: `// RAPTURE-5: Full Rapture Program
+rapture WelcomeToRapture {
+    integer adam    = 200;
+    integer eve     = 100;
+    integer level   = 1;
+    string  subject = "Jack";
+    flag    spliced = inert;
 
-    escena mostrarEstado(entero v, entero p) -> vacio {
-        mostrar(v);
-        mostrar(p);
+    plasmid applyPlasmid(integer cost) -> void {
+        broadcast(cost);
     }
 
-    mostrar("Bienvenido a Aventura Pinguino");
+    broadcast("Is a man not entitled to the sweat of his brow?");
 
-    mientras (nivel <= 3) {
-        si (nivel == 1) {
-            puntos = puntos + 100;
-            mostrar("Nivel facil completado");
-        } sino {
-            puntos = puntos + 250;
-            mostrar("Nivel completado");
+    harvest (level <= 3) {
+        splice (level == 1) {
+            adam = adam - 50;
+            broadcast("Telekinesis acquired");
+        } otherwise {
+            adam = adam - 80;
+            broadcast("Incinerate acquired");
         }
-        nivel = nivel + 1;
+        level = level + 1;
     }
 
-    mostrarEstado(vidas, puntos);
-    mostrar("Fin del juego");
+    applyPlasmid(adam);
+    broadcast("Rapture sequence complete");
 }`,
 
-  e1: `// ERROR-1: Caracter @ no permitido (Lexico)
-mundo JuegoRoto {
-    entero @puntos = 100;
-    mostrar(@puntos);
+
+  v6: `// RAPTURE-6: Mini ejemplo — Contador de ADAM
+rapture ContadorADAM {
+    integer adam = 0;
+    integer tope = 3;
+
+    harvest (adam < tope) {
+        adam = adam + 1;
+        broadcast(adam);
+    }
+
+    broadcast("Recolección completa");
+}`,
+  e1: `// BREACH-1: Illegal character @ (Lexical)
+rapture CorruptVault {
+    integer @adam = 100;
+    broadcast(@adam);
 }`,
 
-  e2: `// ERROR-2: Falta punto y coma (Sintactico)
-mundo ErrorComa {
-    entero vidas = 3
-    entero puntos = 0;
-    mostrar(vidas);
+  e2: `// BREACH-2: Missing semicolon (Syntactic)
+rapture BrokenPipe {
+    integer adam = 50
+    integer eve = 30;
+    broadcast(adam);
 }`,
 
-  e3: `// ERROR-3: Parentesis sin cerrar (Sintactico)
-mundo ErrorParentesis {
-    entero nivel = 2;
-    si (nivel > 1 {
-        mostrar("Nivel alto");
+  e3: `// BREACH-3: Unclosed parenthesis (Syntactic)
+rapture OpenCircuit {
+    integer level = 3;
+    splice (level > 1 {
+        broadcast("Splicer detected");
     }
 }`,
 
-  e4: `// ERROR-4: Caracteres ilegales $ # (Lexico)
-mundo ErrorCaracteres {
-    entero vida$ = 5;
-    decimal #velocidad = 2.5;
-    mostrar(vida$);
+  e4: `// BREACH-4: Illegal characters $ # (Lexical)
+rapture SplicerCode {
+    integer adam$ = 5;
+    decimal #eve = 2.5;
+    broadcast(adam$);
 }`,
 
-  e5: `// ERROR-5: Llave sin cerrar (Sintactico)
-mundo ErrorLlave {
-    entero puntos = 50;
-    si (puntos > 10) {
-        mostrar("Puntaje alto");
+  e5: `// BREACH-5: Unclosed brace (Syntactic)
+rapture MissingWall {
+    integer adam = 50;
+    splice (adam > 10) {
+        broadcast("Rapture is falling");
     
 }`,
 };
 
 // ══════════════════════════════════════════════════════
-//  RESALTADO DE SINTAXIS
+//  SYNTAX HIGHLIGHTING
 // ══════════════════════════════════════════════════════
 function highlight(text) {
-  let h = text
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;');
-
-  // Comentarios bloque
+  let h = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   h = h.replace(/(\/\*[\s\S]*?(?:\*\/|$))/g, '<span class="hl-cmt">$1</span>');
-  // Comentarios línea
   h = h.replace(/(\/\/[^\n]*)/g, '<span class="hl-cmt">$1</span>');
-  // Cadenas
   h = h.replace(/("(?:[^"\\]|\\.)*"?)/g, '<span class="hl-str">$1</span>');
-  // Números
   h = h.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="hl-num">$1</span>');
-  // Tipos
   const typesRe = new RegExp(`\\b(${TYPES.join('|')})\\b`, 'g');
   h = h.replace(typesRe, '<span class="hl-type">$1</span>');
-  // Keywords
   const kwRe = new RegExp(`\\b(${KEYWORDS.join('|')})\\b`, 'g');
   h = h.replace(kwRe, '<span class="hl-kw">$1</span>');
-
   return h;
 }
 
@@ -791,12 +1090,9 @@ function updateEditor() {
   const code   = document.querySelector('#highlighted-layer code');
   const nums   = document.getElementById('line-nums');
   const text   = editor.value;
-
   if (code) code.innerHTML = highlight(text) + (text.endsWith('\n') ? ' ' : '');
-
   const lines = text.split('\n').length;
   if (nums) nums.innerHTML = Array.from({length: lines}, (_,i) => `<span>${i+1}</span>`).join('');
-
   const badge = document.getElementById('badge-lines');
   if (badge) badge.textContent = `${lines} línea${lines !== 1 ? 's' : ''}`;
 }
@@ -821,12 +1117,8 @@ document.getElementById('editor').addEventListener('keydown', function(e) {
   }
 });
 
-// ══════════════════════════════════════════════════════
-//  CARGAR EJEMPLOS
-// ══════════════════════════════════════════════════════
 function cargarEjemplo(id) {
-  const editor = document.getElementById('editor');
-  editor.value = EJEMPLOS[id] || '';
+  document.getElementById('editor').value = EJEMPLOS[id] || '';
   updateEditor();
   resetResultados();
 }
@@ -840,7 +1132,7 @@ function limpiarEditor() {
 function resetResultados() {
   ['tokens','simbolos','errores','arbol'].forEach(tab => {
     document.getElementById('pane-' + tab).innerHTML =
-      '<span class="empty-msg">▶ Presiona COMPILAR para analizar tu código</span>';
+      '<span class="empty-msg">▶ Presiona COMPILAR para analizar tu código BioShock Lang</span>';
   });
   ['cnt-tokens','cnt-simbolos','cnt-errores'].forEach(id => {
     document.getElementById(id).textContent = '0';
@@ -848,32 +1140,30 @@ function resetResultados() {
   ['sb-tokens','sb-simbolos','sb-errores'].forEach(id => {
     document.getElementById(id).textContent = '—';
   });
-  setStatus('idle', 'Listo');
+  setStatus('idle', 'Listo — Bienvenido a Rapture');
 }
 
 // ══════════════════════════════════════════════════════
-//  PESTAÑAS
+//  TABS
 // ══════════════════════════════════════════════════════
-let _lastArbol = null;  // Guarda el último árbol para redibujar
+let _lastArbol = null;
 
 function showTab(name, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-pane').forEach(p => {
-    p.classList.remove('active');
-  });
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   if (el) el.classList.add('active');
   const pane = document.getElementById('pane-' + name);
   if (pane) pane.classList.add('active');
-  // Redibujar árbol cuando se activa esa pestaña
   if (name === 'arbol' && _lastArbol) {
-    const inner = document.getElementById('arbol-inner');
-    if (inner) inner.style.display = 'flex';
+    const inner    = document.getElementById('arbol-inner');
     const emptyMsg = document.getElementById('arbol-empty-msg');
-    if (emptyMsg) emptyMsg.style.display = 'none';
-    requestAnimationFrame(() => {
+    if (inner)    { inner.style.display    = 'flex'; }
+    if (emptyMsg) { emptyMsg.style.display = 'none'; }
+    // Double rAF: first frame makes pane visible, second frame has real dimensions
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       const root = buildTreeNode(_lastArbol);
       if (root) drawTree(root);
-    });
+    }));
   }
 }
 
@@ -884,25 +1174,21 @@ function setStatus(state, msg) {
   const dot  = document.getElementById('dot');
   const text = document.getElementById('status-text');
   dot.className = 'dot';
-  if (state === 'ok')      dot.classList.add('dot-ok');
-  if (state === 'error')   dot.classList.add('dot-err');
-  if (state === 'loading') dot.style.animation = 'pulse 0.6s infinite';
-  else                     dot.style.animation = '';
+  if (state === 'ok')    dot.classList.add('dot-ok');
+  if (state === 'error') dot.classList.add('dot-err');
+  dot.style.animation = state === 'loading' ? 'pulse 0.6s infinite' : '';
   text.textContent = msg;
 }
 
 // ══════════════════════════════════════════════════════
-//  ÁRBOL AST — CANVAS (nodos ovalados tradicional)
+//  AST TREE — CANVAS (BioShock art-deco style)
 // ══════════════════════════════════════════════════════
-
-// Convierte el nodo JSON en un árbol canvas-friendly
 function buildTreeNode(n) {
   if (!n) return null;
   const node = { label: nodeLabel(n), terminal: isTerminal(n), children: [] };
   const kids = getKids(n);
   kids.forEach(k => {
     if (k && k._group) {
-      // nodo intermediario de grupo (si-verdad, cuerpo, etc.)
       const grp = { label: k._label, terminal: false, children: [] };
       const items = Array.isArray(k._nodes) ? k._nodes : (k._nodes ? [k._nodes] : []);
       items.forEach(item => { const c = buildTreeNode(item); if(c) grp.children.push(c); });
@@ -918,28 +1204,27 @@ function buildTreeNode(n) {
 function nodeLabel(n) {
   if (!n) return '?';
   switch(n.tipo) {
-    case 'Programa':      return '<programa>\n' + n.nombre;
+    case 'Programa':      return '<rapture>\n' + n.nombre;
     case 'DeclVar':       return '<decl_var>\n' + n.dato + ' ' + n.nombre;
-    case 'Escena':        return '<escena>\n' + n.nombre;
-    case 'Asignacion':    return '<asignacion>\n' + n.nombre + ' =';
-    case 'Si':            return '<si>';
-    case 'Mientras':      return '<mientras>';
-    case 'Para':          return '<para>';
-    case 'Mostrar':       return '<mostrar>';
-    case 'Leer':          return '<leer>\n' + n.variable;
-    case 'Retornar':      return '<retornar>';
-    case 'LlamadaFunc':   return '<llamada>\n' + n.nombre + '()';
+    case 'Escena':        return '<plasmid>\n' + n.nombre;
+    case 'Asignacion':    return '<assign>\n' + n.nombre + ' =';
+    case 'Si':            return '<splice>';
+    case 'Mientras':      return '<harvest>';
+    case 'Para':          return '<inject>';
+    case 'Mostrar':       return '<broadcast>';
+    case 'Leer':          return '<listen>\n' + n.variable;
+    case 'Retornar':      return '<return>';
+    case 'LlamadaFunc':   return '<activate>\n' + n.nombre + '()';
     case 'BinOp':         return n.op;
     case 'UnOp':          return n.op;
     case 'Literal':       return '<' + n.dato + '>\n' + n.valor;
-    case 'Identificador': return '<var>\n' + n.nombre;
+    case 'Identificador': return '<id>\n' + n.nombre;
     default:              return n.tipo;
   }
 }
 
 function isTerminal(n) {
-  if (!n) return false;
-  return ['BinOp','UnOp','Literal','Identificador'].includes(n.tipo);
+  return n && ['BinOp','UnOp','Literal','Identificador'].includes(n.tipo);
 }
 
 function getKids(n) {
@@ -950,20 +1235,17 @@ function getKids(n) {
     case 'Escena':      return n.cuerpo || [];
     case 'Asignacion':  return n.valor ? [n.valor] : [];
     case 'Si':          return [
-      {_group:true, _label:'condicion',  _nodes: n.condicion},
-      {_group:true, _label:'bloque-si',  _nodes: n.bloqueSi   || []},
+      {_group:true, _label:'condition',      _nodes: n.condicion},
+      {_group:true, _label:'splice-true',    _nodes: n.bloqueSi   || []},
       ...(n.bloqueSino && n.bloqueSino.length
-          ? [{_group:true, _label:'sino', _nodes: n.bloqueSino}] : [])
+          ? [{_group:true, _label:'otherwise', _nodes: n.bloqueSino}] : [])
     ];
-    case 'Mientras':    return [
-      {_group:true,_label:'condicion',_nodes:n.condicion},
-      {_group:true,_label:'cuerpo',   _nodes:n.cuerpo||[]}
-    ];
+    case 'Mientras':    return [{_group:true,_label:'condition',_nodes:n.condicion},{_group:true,_label:'body',_nodes:n.cuerpo||[]}];
     case 'Para':        return [
-      {_group:true,_label:'inicio',    _nodes:n.inicio},
-      {_group:true,_label:'condicion', _nodes:n.condicion},
-      {_group:true,_label:'incremento',_nodes:n.incremento},
-      {_group:true,_label:'cuerpo',    _nodes:n.cuerpo||[]}
+      {_group:true,_label:'init',      _nodes:n.inicio},
+      {_group:true,_label:'condition', _nodes:n.condicion},
+      {_group:true,_label:'increment', _nodes:n.incremento},
+      {_group:true,_label:'body',      _nodes:n.cuerpo||[]}
     ];
     case 'Mostrar':     return n.expresion ? [n.expresion] : [];
     case 'Retornar':    return n.valor ? [n.valor] : [];
@@ -974,9 +1256,6 @@ function getKids(n) {
   }
 }
 
-// ──────────────────────────────────────────
-// Layout Reingold-Tilford simplificado
-// ──────────────────────────────────────────
 const NODE_W = 110, NODE_H = 46, H_GAP = 24, V_GAP = 80;
 
 function calcLayout(node, depth=0, counter={v:0}) {
@@ -991,13 +1270,8 @@ function calcLayout(node, depth=0, counter={v:0}) {
   node.y = depth * (NODE_H + V_GAP);
 }
 
-// ──────────────────────────────────────────
-// Dibujar árbol en canvas
-// ──────────────────────────────────────────
 function drawTree(root) {
   calcLayout(root);
-
-  // Calcular bounding box
   let minX = Infinity, maxX = -Infinity, maxY = -Infinity;
   function bbox(n) {
     if (n.x < minX) minX = n.x;
@@ -1018,67 +1292,71 @@ function drawTree(root) {
   canvas.height = Math.max(H, 300);
   const ctx = canvas.getContext('2d');
 
-  // Fondo
-  ctx.fillStyle = '#060d1a';
+  // Background — dark warm
+  ctx.fillStyle = '#0a0704';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Título
-  ctx.font = 'bold 15px "Rajdhani", sans-serif';
-  ctx.fillStyle = '#cce0f5';
+  // Title — art deco style
+  ctx.font = 'bold 13px "Cinzel", serif';
+  ctx.fillStyle = '#c8960a';
   ctx.textAlign = 'center';
-  ctx.fillText('Árbol de Derivación — Pingüino', canvas.width/2, 22);
+  ctx.fillText('◆  ÁRBOL DE DERIVACIÓN — CÓDICE SINTÁCTICO DE RAPTURE  ◆', canvas.width/2, 22);
 
   function drawNode(n) {
     const cx = n.x + offX + NODE_W/2;
     const cy = n.y + offY + NODE_H/2;
 
-    // Líneas a hijos
     (n.children||[]).forEach(child => {
       const childCx = child.x + offX + NODE_W/2;
       const childCy = child.y + offY + NODE_H/2;
       ctx.beginPath();
       ctx.moveTo(cx, cy + NODE_H/2);
       ctx.lineTo(childCx, childCy - NODE_H/2);
-      ctx.strokeStyle = '#2a4a6a';
+      // Gold connecting lines
+      ctx.strokeStyle = '#4a3510';
       ctx.lineWidth = 1.5;
       ctx.stroke();
       drawNode(child);
     });
 
-    // Oval
+    // Hexagonal-ish node shape (art deco feel)
     ctx.beginPath();
     ctx.ellipse(cx, cy, NODE_W/2, NODE_H/2, 0, 0, Math.PI*2);
 
     if (n.terminal) {
-      // Terminal — verde oscuro con borde verde
-      ctx.fillStyle   = '#0a2a10';
+      ctx.fillStyle   = '#001510';
       ctx.fill();
-      ctx.strokeStyle = '#00e676';
-      ctx.lineWidth   = 2;
+      ctx.strokeStyle = '#00b8a0';
+      ctx.lineWidth   = 1.5;
       ctx.stroke();
     } else {
-      // No-terminal — fondo oscuro con borde amarillo/dorado
-      ctx.fillStyle   = '#1a1200';
+      ctx.fillStyle   = '#1a1000';
       ctx.fill();
-      ctx.strokeStyle = '#c8a200';
-      ctx.lineWidth   = 2;
+      ctx.strokeStyle = '#c8960a';
+      ctx.lineWidth   = 1.5;
+      ctx.stroke();
+      // Inner decorative ring
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, NODE_W/2 - 5, NODE_H/2 - 4, 0, 0, Math.PI*2);
+      ctx.strokeStyle = '#4a3510';
+      ctx.lineWidth = 0.5;
       ctx.stroke();
     }
 
-    // Texto
     const lines = n.label.split('\n');
-    const textColor = n.terminal ? '#00e676' : '#f0c800';
+    const textColor = n.terminal ? '#00b8a0' : '#c8960a';
     ctx.fillStyle = textColor;
     ctx.textAlign = 'center';
 
     if (lines.length === 1) {
-      ctx.font = 'bold 11px "Share Tech Mono", monospace';
+      ctx.font = 'bold 10px "Share Tech Mono", monospace';
       ctx.fillText(truncate(lines[0], 14), cx, cy + 4);
     } else {
-      ctx.font = '10px "Share Tech Mono", monospace';
+      ctx.font = '9px "Share Tech Mono", monospace';
+      ctx.fillStyle = n.terminal ? '#00b8a0aa' : '#c8960aaa';
       ctx.fillText(truncate(lines[0], 14), cx, cy - 4);
-      ctx.font = 'bold 11px "Share Tech Mono", monospace';
-      ctx.fillStyle = n.terminal ? '#66ffaa' : '#ffe066';
+      ctx.font = 'bold 10px "Share Tech Mono", monospace';
+      ctx.fillStyle = n.terminal ? '#80ffe0' : '#f0c030';
       ctx.fillText(truncate(lines[1], 12), cx, cy + 9);
     }
   }
@@ -1092,27 +1370,27 @@ function truncate(str, max) {
 
 function descargarArbol() {
   const canvas = document.getElementById('arbol-canvas');
-  const link = document.createElement('a');
-  link.download = 'arbol_derivacion_pinguino.png';
+  const link   = document.createElement('a');
+  link.download = 'arbol_derivacion_rapture.png';
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
 
 // ══════════════════════════════════════════════════════
-//  COMPILAR
+//  COMPILE
 // ══════════════════════════════════════════════════════
 async function compilar() {
   const codigo = document.getElementById('editor').value.trim();
   if (!codigo) {
-    alert('⚠️ El editor está vacío. Escribe o carga un programa Pingüino.');
+    alert('⚠️ El editor está vacío. Escribe o carga un programa BioShock Lang.');
     return;
   }
 
   const btn = document.getElementById('btn-compile');
-  btn.textContent = '⏳ Compilando...';
+  btn.textContent = '⏳ Analizando...';
   btn.classList.add('compiling');
   btn.disabled = true;
-  setStatus('loading', 'Compilando...');
+  setStatus('loading', 'Ryan Industries analizando código...');
 
   try {
     const resp = await fetch('/compilar', {
@@ -1123,9 +1401,9 @@ async function compilar() {
     const data = await resp.json();
     mostrarResultados(data);
   } catch(err) {
-    setStatus('error', 'Error de conexión con el servidor');
+    setStatus('error', 'Error de conexión — ¿servidor.py está corriendo?');
     document.getElementById('pane-tokens').innerHTML =
-      '<span class="empty-msg" style="color:var(--red)">❌ Error: No se pudo conectar con el servidor Python.<br>Asegúrate que servidor.py está corriendo.</span>';
+      '<span class="empty-msg" style="color:var(--red2)">❌ Brecha detectada: No se puede conectar al servidor Python.<br>Asegúrate que servidor.py esté corriendo en el puerto 8080.</span>';
   } finally {
     btn.textContent = '▶ COMPILAR';
     btn.classList.remove('compiling');
@@ -1134,19 +1412,17 @@ async function compilar() {
 }
 
 // ══════════════════════════════════════════════════════
-//  MOSTRAR RESULTADOS
+//  SHOW RESULTS
 // ══════════════════════════════════════════════════════
 function mostrarResultados(data) {
   const { exito, tokens, simbolos, errores, arbol } = data;
 
-  // Status bar
   if (exito) {
-    setStatus('ok', '✔ Análisis exitoso — Sin errores');
+    setStatus('ok', '✔ Análisis completo — Rapture estructuralmente sólido');
   } else {
-    setStatus('error', `✘ Se encontraron ${errores.length} error(es)`);
+    setStatus('error', `✘ ${errores.length} brecha(s) detectada(s) en Rapture`);
   }
 
-  // Contadores
   document.getElementById('cnt-tokens').textContent  = tokens.length;
   document.getElementById('cnt-simbolos').textContent = simbolos.length;
   document.getElementById('cnt-errores').textContent  = errores.length;
@@ -1154,15 +1430,13 @@ function mostrarResultados(data) {
   document.getElementById('sb-simbolos').textContent  = simbolos.length;
   document.getElementById('sb-errores').textContent   = errores.length;
 
-  // ── TOKENS ──────────────────────────────────────────
+  // TOKENS
   if (tokens.length === 0) {
-    document.getElementById('pane-tokens').innerHTML =
-      '<span class="empty-msg">No se encontraron tokens.</span>';
+    document.getElementById('pane-tokens').innerHTML = '<span class="empty-msg">No se encontraron tokens.</span>';
   } else {
-    let html = `<table class="res-table">
-      <thead><tr>
-        <th>#</th><th>TIPO</th><th>VALOR</th><th>LÍNEA</th><th>COL</th>
-      </tr></thead><tbody>`;
+    let html = `<table class="res-table"><thead><tr>
+      <th>#</th><th>TIPO</th><th>VALOR</th><th>LÍNEA</th><th>COL</th>
+    </tr></thead><tbody>`;
     tokens.forEach((t, i) => {
       html += `<tr>
         <td class="td-num">${i+1}</td>
@@ -1176,15 +1450,13 @@ function mostrarResultados(data) {
     document.getElementById('pane-tokens').innerHTML = html;
   }
 
-  // ── SÍMBOLOS ─────────────────────────────────────────
+  // REGISTRY (Símbolos)
   if (simbolos.length === 0) {
-    document.getElementById('pane-simbolos').innerHTML =
-      '<span class="empty-msg">No se encontraron símbolos definidos por el usuario.</span>';
+    document.getElementById('pane-simbolos').innerHTML = '<span class="empty-msg">No hay entradas en el Registro de Rapture.</span>';
   } else {
-    let html = `<table class="res-table">
-      <thead><tr>
-        <th>IDENTIFICADOR</th><th>TIPO</th><th>TIPO DATO</th><th>VALOR</th><th>LÍNEA</th><th>COL</th>
-      </tr></thead><tbody>`;
+    let html = `<table class="res-table"><thead><tr>
+      <th>IDENTIFICADOR</th><th>TIPO</th><th>TIPO DATO</th><th>VALOR</th><th>LÍNEA</th><th>COL</th>
+    </tr></thead><tbody>`;
     simbolos.forEach(s => {
       html += `<tr>
         <td class="td-val">${escHtml(s.identificador)}</td>
@@ -1199,22 +1471,21 @@ function mostrarResultados(data) {
     document.getElementById('pane-simbolos').innerHTML = html;
   }
 
-  // ── ERRORES ──────────────────────────────────────────
+  // BREACHES (Errores)
   if (errores.length === 0) {
     document.getElementById('pane-errores').innerHTML =
       `<div style="text-align:center;padding:30px">
-        <span class="badge badge-ok">✔ SIN ERRORES</span>
-        <p style="color:var(--green);margin-top:12px;font-size:0.85rem">
-          El programa es sintáctica y léxicamente correcto.
+        <span class="badge badge-ok">✔ SIN BRECHAS DETECTADAS</span>
+        <p style="color:var(--teal);margin-top:12px;font-family:'Crimson Text',serif;font-style:italic;font-size:0.95rem;">
+          El programa es sintáctica y léxicamente correcto. Rapture resiste.
         </p>
       </div>`;
   } else {
-    let html = `<table class="res-table">
-      <thead><tr>
-        <th>TIPO</th><th>LEXEMA</th><th>LÍNEA</th><th>COL</th><th>DESCRIPCIÓN</th><th>CAUSA</th>
-      </tr></thead><tbody>`;
+    let html = `<table class="res-table"><thead><tr>
+      <th>TIPO</th><th>LEXEMA</th><th>LÍNEA</th><th>COL</th><th>DESCRIPCIÓN</th><th>CAUSA</th>
+    </tr></thead><tbody>`;
     errores.forEach(e => {
-      const cls = e.categoria === 'Léxico' ? 'badge-lex' : 'badge-sint';
+      const cls = e.categoria === 'Lexical' ? 'badge-lex' : 'badge-sint';
       html += `<tr>
         <td><span class="badge ${cls}">${e.categoria}</span></td>
         <td class="td-val">${escHtml(e.lexema||'-')}</td>
@@ -1228,26 +1499,30 @@ function mostrarResultados(data) {
     document.getElementById('pane-errores').innerHTML = html;
   }
 
-  // ── ÁRBOL (Canvas) ───────────────────────────────────
+  // TREE
   const emptyMsg   = document.getElementById('arbol-empty-msg');
   const arbolInner = document.getElementById('arbol-inner');
-
   if (!arbol) {
-    if (emptyMsg)   { emptyMsg.style.display='flex'; emptyMsg.style.color='var(--red)';
-                      emptyMsg.textContent='✘ No se pudo construir el árbol — corrige los errores primero.'; }
+    if (emptyMsg)   { emptyMsg.style.display='flex'; emptyMsg.style.color='var(--red2)'; emptyMsg.textContent='✘ No se pudo construir el árbol — corrige las brechas primero.'; }
     if (arbolInner) arbolInner.style.display='none';
   } else {
     if (emptyMsg)   emptyMsg.style.display='none';
     if (arbolInner) arbolInner.style.display='flex';
     _lastArbol = arbol;
-    requestAnimationFrame(() => {
-      const root = buildTreeNode(arbol);
-      if (root) drawTree(root);
+    // Only draw immediately if the arbol pane is already the active one
+    const arbolTab = document.querySelector('[data-tab="arbol"]');
+    if (arbolTab && arbolTab.classList.contains('active')) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const root = buildTreeNode(arbol);
+        if (root) drawTree(root);
+        if (window._setupCanvasDrag) window._setupCanvasDrag();
+      }));
+    } else {
+      // Draw will happen when user clicks the Árbol tab (showTab handles it)
       if (window._setupCanvasDrag) window._setupCanvasDrag();
-    });
+    }
   }
 
-  // Activar pestaña correcta
   if (errores.length > 0) {
     showTab('errores', document.querySelector('[data-tab="errores"]'));
   } else {
@@ -1256,47 +1531,32 @@ function mostrarResultados(data) {
 }
 
 function escHtml(str) {
-  return String(str||'')
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;');
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 // ══════════════════════════════════════════════════════
-//  SCROLL CON ARRASTRE EN EL CANVAS DEL ÁRBOL
+//  CANVAS DRAG
 // ══════════════════════════════════════════════════════
 (function initCanvasDrag() {
   let isDragging = false, startX, startY, scrollLeft, scrollTop;
-
   document.addEventListener('DOMContentLoaded', () => setupDrag());
-  // También configurar después de compilar (el wrap puede no existir al inicio)
   window._setupCanvasDrag = setupDrag;
-
   function setupDrag() {
     const wrap = document.getElementById('arbol-canvas-wrap');
     if (!wrap || wrap._dragInit) return;
     wrap._dragInit = true;
-
     wrap.addEventListener('mousedown', e => {
-      isDragging = true;
-      wrap.style.cursor = 'grabbing';
-      startX     = e.pageX - wrap.offsetLeft;
-      startY     = e.pageY - wrap.offsetTop;
-      scrollLeft = wrap.scrollLeft;
-      scrollTop  = wrap.scrollTop;
-      e.preventDefault();
+      isDragging = true; wrap.style.cursor = 'grabbing';
+      startX = e.pageX - wrap.offsetLeft; startY = e.pageY - wrap.offsetTop;
+      scrollLeft = wrap.scrollLeft; scrollTop = wrap.scrollTop; e.preventDefault();
     });
     wrap.addEventListener('mouseleave', () => { isDragging = false; wrap.style.cursor = 'grab'; });
     wrap.addEventListener('mouseup',    () => { isDragging = false; wrap.style.cursor = 'grab'; });
     wrap.addEventListener('mousemove',  e => {
       if (!isDragging) return;
-      const x = e.pageX - wrap.offsetLeft;
-      const y = e.pageY - wrap.offsetTop;
-      wrap.scrollLeft = scrollLeft - (x - startX);
-      wrap.scrollTop  = scrollTop  - (y - startY);
+      wrap.scrollLeft = scrollLeft - (e.pageX - wrap.offsetLeft - startX);
+      wrap.scrollTop  = scrollTop  - (e.pageY - wrap.offsetTop  - startY);
     });
-    // Touch support (móvil)
     wrap.addEventListener('touchstart', e => {
       startX = e.touches[0].pageX; startY = e.touches[0].pageY;
       scrollLeft = wrap.scrollLeft; scrollTop = wrap.scrollTop;
@@ -1307,6 +1567,221 @@ function escHtml(str) {
     }, {passive:true});
   }
 })();
+
+// ══════════════════════════════════════════════════════
+//  HACK MINIGAME — Pipe rotation puzzle (BioShock style)
+// ══════════════════════════════════════════════════════
+
+// Pipe types: each pipe has connections [top, right, bottom, left]
+const PIPE_TYPES = {
+  straight_h: [0,1,0,1],  // ─
+  straight_v: [1,0,1,0],  // │
+  elbow_ne:   [1,1,0,0],  // ╗
+  elbow_se:   [0,1,1,0],  // ╝ (rotated)
+  elbow_sw:   [0,0,1,1],  // ╚
+  elbow_nw:   [1,0,0,1],  // ╔
+  tee_n:      [1,1,1,0],
+  tee_e:      [0,1,1,1],
+  cross:      [1,1,1,1],
+};
+
+const GRID_SIZE = 5;
+let hackGrid = [];
+let hackTimerInterval = null;
+let hackTimeLeft = 100;
+let hackGameOver = false;
+
+function rotatePipe(conn) {
+  // rotate connections clockwise: [T,R,B,L] -> [L,T,R,B]
+  return [conn[3], conn[0], conn[1], conn[2]];
+}
+
+function initHackGrid() {
+  hackGrid = [];
+  hackGameOver = false;
+  document.getElementById('hack-result').textContent = '';
+  document.getElementById('hack-result').className = 'hack-result';
+  document.getElementById('hack-status').textContent = 'Rota las tuberías para conectar el flujo de INICIO a FIN';
+
+  const typeKeys = Object.keys(PIPE_TYPES);
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    hackGrid.push([]);
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const key = typeKeys[Math.floor(Math.random() * (typeKeys.length - 1))]; // no cross always
+      let conn = [...PIPE_TYPES[key]];
+      // Random initial rotation
+      const rots = Math.floor(Math.random() * 4);
+      for (let i = 0; i < rots; i++) conn = rotatePipe(conn);
+      hackGrid[r].push({ conn, key });
+    }
+  }
+
+  renderHackGrid();
+  startHackTimer();
+}
+
+function renderHackGrid() {
+  const grid = document.getElementById('pipe-grid');
+  grid.innerHTML = '';
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'pipe-cell';
+      if (r === 0 && c === 0)                       cell.classList.add('start');
+      if (r === GRID_SIZE-1 && c === GRID_SIZE-1)   cell.classList.add('end');
+
+      const cv = document.createElement('canvas');
+      cv.className = 'pipe-canvas';
+      cv.width = 64; cv.height = 64;
+      drawPipeCell(cv, hackGrid[r][c].conn, r === 0 && c === 0, r === GRID_SIZE-1 && c === GRID_SIZE-1);
+      cell.appendChild(cv);
+
+      cell.addEventListener('click', () => {
+        if (hackGameOver) return;
+        hackGrid[r][c].conn = rotatePipe(hackGrid[r][c].conn);
+        renderHackGrid();
+      });
+
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function drawPipeCell(canvas, conn, isStart, isEnd) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const cx = w/2, cy = h/2;
+  const pipeColor = isStart ? '#00b8a0' : (isEnd ? '#c8960a' : '#00b8a0');
+  const bgColor   = isStart ? '#001a10' : (isEnd ? '#1a1000' : '#080e06');
+
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = pipeColor;
+  ctx.lineWidth   = 8;
+  ctx.lineCap     = 'round';
+
+  // [top, right, bottom, left]
+  if (conn[0]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, 0);   ctx.stroke(); }
+  if (conn[1]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(w, cy);   ctx.stroke(); }
+  if (conn[2]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, h);   ctx.stroke(); }
+  if (conn[3]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(0, cy);   ctx.stroke(); }
+
+  // Center dot
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI*2);
+  ctx.fillStyle = pipeColor;
+  ctx.fill();
+
+  if (isStart) {
+    ctx.font = 'bold 9px Cinzel, serif';
+    ctx.fillStyle = '#00b8a0';
+    ctx.textAlign = 'center';
+    ctx.fillText('START', cx, h - 6);
+  }
+  if (isEnd) {
+    ctx.font = 'bold 9px Cinzel, serif';
+    ctx.fillStyle = '#c8960a';
+    ctx.textAlign = 'center';
+    ctx.fillText('END', cx, h - 6);
+  }
+}
+
+function checkHack() {
+  if (hackGameOver) return;
+  // Simple connectivity check: trace flow from (0,0) right side/bottom to (4,4)
+  // Check if cell (r,c) connects to (r,c+1) [right neighbor]: cell right==1 and neighbor left==1
+  // Check if cell (r,c) connects to (r+1,c) [bottom neighbor]: cell bottom==1 and neighbor top==1
+  // BFS from start
+  const visited = Array.from({length:GRID_SIZE}, () => Array(GRID_SIZE).fill(false));
+  const queue = [[0,0]];
+  visited[0][0] = true;
+
+  const dirs = [[-1,0,0,2],[0,1,1,3],[1,0,2,0],[0,-1,3,1]]; // [dr,dc, myDir, neighborDir]
+
+  while (queue.length > 0) {
+    const [r,c] = queue.shift();
+    for (const [dr,dc,myD,nD] of dirs) {
+      const nr = r+dr, nc = c+dc;
+      if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) continue;
+      if (visited[nr][nc]) continue;
+      if (hackGrid[r][c].conn[myD] === 1 && hackGrid[nr][nc].conn[nD] === 1) {
+        visited[nr][nc] = true;
+        queue.push([nr,nc]);
+      }
+    }
+  }
+
+  hackGameOver = true;
+  stopHackTimer();
+
+  const resultEl = document.getElementById('hack-result');
+  if (visited[GRID_SIZE-1][GRID_SIZE-1]) {
+    resultEl.textContent = '✔  HACKEO EXITOSO  —  ACCESO CONCEDIDO';
+    resultEl.className = 'hack-result success';
+    document.getElementById('hack-status').textContent = 'Seguridad de Ryan Industries vulnerada. Bienvenido, ciudadano.';
+    // Highlight flow cells
+    const cells = document.querySelectorAll('.pipe-cell');
+    visited.forEach((row, r) => row.forEach((v, c) => {
+      if (v) cells[r * GRID_SIZE + c].classList.add('flow');
+    }));
+    setTimeout(() => cerrarHack(), 2200);
+  } else {
+    resultEl.textContent = '✘  HACKEO FALLIDO  —  ALERTA SPLICER';
+    resultEl.className = 'hack-result fail';
+    document.getElementById('hack-status').textContent = 'El flujo no llega al final. Las tuberías no están conectadas.';
+  }
+}
+
+function buyoutHack() {
+  hackGameOver = true;
+  stopHackTimer();
+  document.getElementById('hack-result').textContent = '◈  COMPRA ACEPTADA  —  20 ADAM GASTADOS';
+  document.getElementById('hack-result').className = 'hack-result success';
+  setTimeout(() => cerrarHack(), 1500);
+}
+
+function startHackTimer() {
+  hackTimeLeft = 100;
+  clearInterval(hackTimerInterval);
+  const fill = document.getElementById('hack-meter-fill');
+  const cursor = document.getElementById('hack-cursor');
+  cursor.style.animation = 'none';
+  cursor.style.animation = 'slideCursor 15s linear forwards';
+
+  // Auto-fail after timer
+  hackTimerInterval = setTimeout(() => {
+    if (!hackGameOver) {
+      hackGameOver = true;
+      document.getElementById('hack-result').textContent = '✘  TIEMPO AGOTADO  —  CIERRE DE SEGURIDAD';
+      document.getElementById('hack-result').className = 'hack-result fail';
+      document.getElementById('hack-status').textContent = 'El sistema de seguridad se activó. Rapture está sellado.';
+    }
+  }, 15000);
+}
+
+function stopHackTimer() {
+  clearTimeout(hackTimerInterval);
+  const cursor = document.getElementById('hack-cursor');
+  if (cursor) cursor.style.animation = 'none';
+}
+
+function abrirHack() {
+  document.getElementById('hack-overlay').classList.add('active');
+  initHackGrid();
+}
+
+function cerrarHack() {
+  document.getElementById('hack-overlay').classList.remove('active');
+  stopHackTimer();
+}
+
+// Close on overlay click
+document.getElementById('hack-overlay').addEventListener('click', function(e) {
+  if (e.target === this) cerrarHack();
+});
 
 // ══════════════════════════════════════════════════════
 //  INIT

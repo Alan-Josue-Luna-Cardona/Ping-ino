@@ -1,9 +1,9 @@
 """
-╔══════════════════════════════════════════════════════════════╗
-║     PINGÜINO IDE — SERVIDOR WEB                              ║
-║     Sirve la interfaz gráfica y procesa compilaciones        ║
-║     Uso: python servidor.py  →  http://localhost:8080        ║
-╚══════════════════════════════════════════════════════════════╝
+╔══════════════════════════════════════════════════════════════════════╗
+║     BIOSHOCK LANG IDE — WEB SERVER                                   ║
+║     Ryan Industries Network — Rapture Broadcasting System            ║
+║     Usage: python servidor.py  →  http://localhost:8080              ║
+╚══════════════════════════════════════════════════════════════════════╝
 """
 
 import sys
@@ -13,7 +13,6 @@ import webbrowser
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
-# Agregar el directorio actual al path para importar lexer y parser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from lexer import AnalizadorLexico
@@ -25,7 +24,6 @@ from parser_pinguino import AnalizadorSintactico, ImpresoreAST
 # ─────────────────────────────────────────────────────────────
 
 def ast_a_dict(nodo):
-    """Convierte recursivamente un nodo del AST a un diccionario JSON-serializable."""
     from parser_pinguino import (
         NodoPrograma, NodoDeclVar, NodoDeclEscena, NodoAsignacion,
         NodoSi, NodoMientras, NodoPara, NodoMostrar, NodoLeer,
@@ -88,12 +86,11 @@ def ast_a_dict(nodo):
 # ─────────────────────────────────────────────────────────────
 
 def compilar(codigo: str) -> dict:
-    """Ejecuta el análisis léxico y sintáctico, retorna resultado como dict."""
-    lexer = AnalizadorLexico()
+    lexer  = AnalizadorLexico()
     tokens = lexer.analizar(codigo)
 
     parser = AnalizadorSintactico(tokens, lexer)
-    ast = parser.parsear()
+    ast    = parser.parsear()
 
     tokens_lista = [
         {"tipo": t.tipo, "valor": t.valor, "linea": t.linea, "columna": t.columna}
@@ -108,13 +105,13 @@ def compilar(codigo: str) -> dict:
     ]
 
     errores_lexicos = [
-        {"categoria": "Léxico", "descripcion": e.descripcion,
+        {"categoria": "Lexical", "descripcion": e.descripcion,
          "linea": e.linea, "columna": e.columna, "causa": e.causa, "lexema": e.lexema}
         for e in lexer.errores
     ]
 
     errores_sintacticos = [
-        {"categoria": "Sintáctico", "descripcion": e["descripcion"],
+        {"categoria": "Syntactic", "descripcion": e["descripcion"],
          "linea": e["linea"], "columna": e["columna"], "causa": e["causa"], "lexema": "-"}
         for e in parser.errores.errores
     ]
@@ -135,16 +132,15 @@ def compilar(codigo: str) -> dict:
 #  MANEJADOR HTTP
 # ─────────────────────────────────────────────────────────────
 
-class PinguinoHandler(BaseHTTPRequestHandler):
+class RaptureHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
-        # Silenciar logs del servidor en consola (excepto errores)
         if "404" in str(args) or "500" in str(args):
             print(f"  ⚠️  {self.path} — {args[1]}")
 
     def do_GET(self):
         parsed = urlparse(self.path)
-        path = parsed.path
+        path   = parsed.path
 
         if path == "/" or path == "/index.html":
             self._serve_html()
@@ -154,10 +150,10 @@ class PinguinoHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/compilar":
             try:
-                length = int(self.headers.get("Content-Length", 0))
-                body = self.rfile.read(length).decode("utf-8")
-                data = json.loads(body)
-                codigo = data.get("codigo", "")
+                length  = int(self.headers.get("Content-Length", 0))
+                body    = self.rfile.read(length).decode("utf-8")
+                data    = json.loads(body)
+                codigo  = data.get("codigo", "")
                 resultado = compilar(codigo)
                 self._json_response(resultado)
             except Exception as e:
@@ -202,15 +198,15 @@ class PinguinoHandler(BaseHTTPRequestHandler):
 # ─────────────────────────────────────────────────────────────
 
 def main():
-    PORT = 8080
-    server = HTTPServer(("localhost", PORT), PinguinoHandler)
+    PORT   = 8080
+    server = HTTPServer(("localhost", PORT), RaptureHandler)
 
     print()
     print("  ╔══════════════════════════════════════════════════════╗")
-    print("  ║  🐧  PINGÜINO IDE — Servidor iniciado               ║")
+    print("  ║  🌊  BIOSHOCK LANG IDE — Ryan Industries Network    ║")
     print("  ╠══════════════════════════════════════════════════════╣")
     print(f"  ║  URL:  http://localhost:{PORT}                         ║")
-    print("  ║  Presiona Ctrl+C para detener el servidor           ║")
+    print("  ║  Press Ctrl+C to leave Rapture                      ║")
     print("  ╚══════════════════════════════════════════════════════╝")
     print()
 
@@ -222,7 +218,7 @@ def main():
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\n  🐧 Servidor detenido. ¡Hasta luego!")
+        print("\n  🌊 Rapture falls silent. Goodbye, citizen.")
         server.shutdown()
 
 
