@@ -179,7 +179,7 @@ class RaptureHandler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def _serve_html(self):
-        html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ide.html")
+        html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ide_bioshock.html")
         with open(html_path, "rb") as f:
             content = f.read()
         self.send_response(200)
